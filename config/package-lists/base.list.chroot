@@ -9,8 +9,15 @@ blueman
 pipewire-audio
 ufw
 zram-tools
+# User-facing transfer tools. curl is also what flr-doctor uses for the APT
+# repository reachability check, and it reports INFO rather than failing when
+# curl is absent. wget has no consumer in the shipped utilities; it is kept as
+# a general-purpose tool, not as a dependency of any script in the image.
 curl
 wget
+# git and jq are also declared by fluorine-desktop, because flr-sync and
+# flr-keys call them. They stay in this manifest so the image remains usable
+# even if only the desktop package metadata is rebuilt.
 git
 jq
 sudo
