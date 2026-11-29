@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Installation, recovery, and hardware documentation
+    url: https://github.com/FluorineOS/fluorine/tree/main/docs
+    about: Installer behaviour, Secure Boot, snapshots, recovery, and hardware notes.
+  - name: Known issues
+    url: https://github.com/FluorineOS/fluorine/blob/main/docs/KNOWN_ISSUES.md
+    about: Design limits and unvalidated behaviour. Check here before reporting.
+  - name: Security report
+    url: https://github.com/FluorineOS/fluorine/security/policy
+    about: Report a vulnerability privately. Do not open a public issue for it.
