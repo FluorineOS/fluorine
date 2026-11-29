@@ -24,6 +24,15 @@ fi
 
 volume="FLUORINEOS_$(printf '%s' "${version}" | tr '.' '_')"
 
+# Publish the version into the build chroot. The branding hook reads this file
+# instead of carrying its own copy, so a bump in VERSION cannot leave
+# /etc/os-release or /etc/issue behind. The file is generated on every build and
+# gitignored; see docs/VERSIONING.md.
+version_file="config/includes.chroot/usr/share/fluorineos/version"
+install -d -m 0755 -- "$(dirname -- "${version_file}")"
+printf '%s\n' "${version}" >"${version_file}"
+chmod 0644 -- "${version_file}"
+
 lb config noauto \
   --mode debian \
   --system live \
