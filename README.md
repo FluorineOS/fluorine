@@ -7,7 +7,7 @@ Wayland compositor. The interface uses a pure AMOLED black canvas (`#000000`) wi
 reactive lime accent (`#B4F03A`) and hairline borders (`#1C2229`). Compositor configuration
 is native Hyprland 0.55 Lua, and installation is handled offline by Calamares.
 
-[Website][website] | [Release 0.2.0][releasetag] | [APT Repository][apt] | [Issues][issues]
+[Website][website] | [Release 0.2.0][releasetag] | [APT Repository][apt] | [Issues][issues] | [CI][ci]
 
 ## Download and Verify
 
@@ -104,13 +104,14 @@ Default shortcuts are bound in `~/.config/hypr/hyprland.lua`:
 | `SUPER + Left-drag` / `SUPER + Right-drag` | Move or resize the active window with the pointer |
 | `Print` | Capture the whole screen |
 | `Volume keys` / `Mute` | Change the default sink and show the on-screen display |
+| `Microphone mute key` | Mute or unmute the default source |
 | `Panel brightness keys` | Raise or lower the panel backlight |
 
 ## Installation
 
-On the live desktop, `SUPER + Escape` opens the system menu and `Install FluorineOS`
-is its first entry; the same menu item never appears on an installed system. The
-installer shortcut on `~/Desktop` is kept for file-manager users.
+On the live desktop, `SUPER + Escape` opens the system menu and `SUPER + D` opens
+the launcher; both list `Install FluorineOS`. Neither entry exists on an
+installed system. No desktop icon is shipped, because Hyprland draws no desktop.
 
 ### Hardware Requirements
 
@@ -122,6 +123,10 @@ installer shortcut on `~/Desktop` is kept for file-manager users.
 | Firmware | UEFI 64-bit | UEFI 64-bit |
 | Graphics | DRM/KMS compatible GPU | Intel, AMD, or NVIDIA |
 
+The image ships a `grub-efi` bootloader only, so a machine that boots in legacy
+BIOS mode cannot start it. Secure Boot must be disabled: neither the medium nor
+the installed system has a signed boot chain.
+
 ### Flashing to USB
 
 Write the verified ISO image to a USB flash drive using `dd`:
@@ -131,6 +136,20 @@ sudo dd if=FluorineOS-0.2.0-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sy
 ```
 
 Replace `/dev/sdX` with the target block device node.
+
+## Known limitations
+
+| Limitation | Consequence |
+| --- | --- |
+| Secure Boot unsupported | Firmware with Secure Boot enabled refuses the medium and the installed disk |
+| UEFI only | No BIOS/CSM boot path |
+| LUKS1 only | LUKS2 cannot be unlocked by the GRUB that Debian 13 ships |
+| Hibernation unsupported | Suspend-to-disk does not resume; suspend-to-RAM and zram work |
+| Snapshots not bootable | Rollback runs from the running system or the live medium |
+| No web browser | A clicked link opens nothing until a browser is installed from `flr-store` |
+
+`docs/KNOWN_ISSUES.md` lists the rest, separated into design limits and behaviour
+that has not been validated.
 
 ## QEMU Testing
 
@@ -175,7 +194,8 @@ The build requires Debian 13 (`trixie`) on `amd64` and the live-build toolchain:
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y live-build debootstrap xorriso squashfs-tools isolinux syslinux-efi
+sudo apt-get install -y live-build debootstrap xorriso squashfs-tools \
+    isolinux syslinux-efi grub-efi-amd64-bin grub-pc-bin mtools dosfstools git sudo
 ```
 
 Clone the repository and run the build scripts. `auto/config` applies the
@@ -189,9 +209,31 @@ sudo ./auto/config
 sudo ./auto/build
 ```
 
-The image is written under `binary/` with the version label from `VERSION`. Set
+The image is written to the repository root as
+`FluorineOS-<version>-amd64.hybrid.iso`, with the version label from `VERSION`. Set
 `FLUORINE_VERSION` to build a different version label, and run `sudo ./auto/clean` to
 reset the tree while keeping the bootstrap cache.
+
+## Documentation
+
+| Document | Covers |
+| --- | --- |
+| [Installation](docs/INSTALL.md) | Requirements, medium, installer walkthrough, encryption and Secure Boot limits |
+| [Known issues](docs/KNOWN_ISSUES.md) | Design limits and behaviour that has not been validated |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Diagnosis, `flr-doctor`, evidence for a bug report |
+| [Hardware support](docs/HARDWARE.md) | Firmware, drivers, device classes, unverified areas |
+| [Settings](docs/SETTINGS.md) | Every configuration surface, the component behind it, and its limits |
+| [Customization](docs/CUSTOMIZATION.md) | Which files are yours, the Hyprland override layer, and safe default merging |
+| [Upgrades](docs/UPGRADES.md) | What package upgrades own, configuration validation, and release migration rules |
+| [Accessibility](docs/ACCESSIBILITY.md) | Keyboard operation, screen reader status, contrast, scaling, reduced motion, and known barriers |
+| [Offline behaviour](docs/OFFLINE.md) | Local desktop operation, offline installer, and how package tools report a missing network |
+| [Live environment](docs/LIVE.md) | Autologin, installer entry points, persistence, and what the installer removes from the target |
+| [Maintenance](docs/MAINTENANCE.md) | Updates, snapshots, rollback, recovery runbook |
+| [Security](docs/SECURITY.md) and [Privacy](docs/PRIVACY.md) | Defaults, firewall, privilege boundaries, network traffic |
+| [Dependencies](docs/DEPENDENCIES.md) | Packages, APT sources, signing key, CI actions, licensing, supply-chain risks |
+| [Security policy](SECURITY.md) | How to report a vulnerability privately |
+| [Documentation index](docs/INDEX.md) | Every document in the tree |
+| [Building](docs/BUILD.md) and [Contributing](docs/CONTRIBUTING.md) | Build architecture, dependencies, contribution workflow |
 
 ## License
 
@@ -207,6 +249,7 @@ for the full text.
 [sum]: https://github.com/FluorineOS/fluorine/releases/download/v0.2.0/FluorineOS-0.2.0-amd64.iso.sha256
 [apt]: https://fluorineos.github.io/apt-repo
 [issues]: https://github.com/FluorineOS/fluorine/issues
+[ci]: https://github.com/FluorineOS/fluorine/actions/workflows/validation.yml
 [desktop]: https://github.com/FluorineOS/fluorine-desktop
 [artwork]: https://github.com/FluorineOS/fluorine-artwork
 [keyring]: https://github.com/FluorineOS/fluorine-keyring
