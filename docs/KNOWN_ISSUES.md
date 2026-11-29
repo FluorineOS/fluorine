@@ -1,0 +1,65 @@
+# Known issues
+
+This page lists every limitation the project knows about, in one place. Two
+kinds appear, and they are not the same:
+
+- **Design limit**: a decision made on purpose. The behaviour is what the
+  configuration says, and changing it is a project change.
+- **Unvalidated**: the configuration is written and reviewed statically, but the
+  behaviour has not been executed. It may work; the project does not claim it
+  does.
+
+If a problem is missing here, report it with the template in
+`.github/ISSUE_TEMPLATE/`.
+
+## Boot and firmware
+
+| Issue | Kind | Effect | Where |
+| --- | --- | --- | --- |
+| Secure Boot unsupported | Design limit | Firmware with Secure Boot enabled refuses the medium and the installed disk; both are unsigned | [INSTALLER](INSTALLER.md), [SECURITY](SECURITY.md) |
+| UEFI only | Design limit | The image ships a `grub-efi` bootloader and no BIOS/CSM path; a legacy-only machine cannot boot it. The published 0.2.0 image reports a single UEFI El Torito entry | `auto/config`, [INSTALL](INSTALL.md) |
+| Hibernation unsupported | Design limit | Suspend-to-disk has no resume path; suspend-to-RAM and zram work | [INSTALLER](INSTALLER.md) |
+| Snapshots not in the GRUB menu | Design limit | `grub-btrfs` is not packaged for trixie; rollback runs from the running system or the live medium | [MAINTENANCE](MAINTENANCE.md) |
+| LUKS2 not offered | Design limit | Encrypted installs use LUKS1 because GRUB 2.12 cannot derive an Argon2id keyslot | [INSTALLER](INSTALLER.md) |
+| Installer not exercised end to end | Unvalidated | The current module sequence and partitioning are checked statically and with fixtures; no full install of this configuration has been run | [INSTALLER](INSTALLER.md) |
+| Encrypted boot | Unvalidated | Declared release gate, not executed | `TEST_PLAN.md` LUKS-01, LUKS-02 |
+| Dual boot | Unvalidated | `os-prober` is configured; no multi-OS install has been executed | [INSTALLER](INSTALLER.md) |
+
+## Desktop
+
+| Issue | Kind | Effect | Where |
+| --- | --- | --- | --- |
+| No web browser | Design limit | Links clicked in other applications do nothing until one is installed from `flr-store` | [DESKTOP](DESKTOP.md) |
+| No Secret Service provider | Design limit | Flatpak applications that request the Secret portal get no answer; browsers keep their own store | [DESKTOP](DESKTOP.md) |
+| No office, image, or video editor | Design limit | The role is left to the user through `flr-store` | [DESKTOP](DESKTOP.md) |
+| Presentation mode disables lock-on-sleep | Design limit | A resumed session is unlocked while the mode is active | [SECURITY](SECURITY.md) |
+| Greeter remembers the last user | Design limit | The previous account name is visible at the login screen | [SECURITY](SECURITY.md) |
+| No input method | Design limit | `fcitx5`/`ibus` must be installed and started by the user | [HARDWARE](HARDWARE.md) |
+
+## Hardware
+
+| Issue | Kind | Effect | Where |
+| --- | --- | --- | --- |
+| Proprietary NVIDIA driver not installed | Design limit | `nouveau` covers display and 2D; CUDA and vendor power management need a manual install | [HARDWARE](HARDWARE.md) |
+| IPU6 webcams unsupported | Design limit | The `intel-ipu6` stack is not in the image | [HARDWARE](HARDWARE.md) |
+| No AppArmor profiles | Design limit | Mandatory access control is not enabled | [SECURITY](SECURITY.md) |
+| No firmware update tool | Design limit | `fwupd` is not installed; firmware updates are the vendor's procedure | [HARDWARE](HARDWARE.md) |
+| Hardware compatibility unverified | Unvalidated | The image ships the Debian hardware stack; no machine has been tested for this configuration | [HARDWARE](HARDWARE.md) |
+
+## Updates and recovery
+
+| Issue | Kind | Effect | Where |
+| --- | --- | --- | --- |
+| No automatic updates | Design limit | Debian security fixes arrive when the user runs `flr-update` | [SECURITY](SECURITY.md) |
+| No `autoremove` | Design limit | Nothing is removed on the user's behalf; disk reclamation is manual | [MAINTENANCE](MAINTENANCE.md) |
+| Upgrades stop at held packages | Design limit | `flr-update` uses `upgrade`, not `full-upgrade`; a package needing a removal stays held | [MAINTENANCE](MAINTENANCE.md) |
+| Codename upgrades unsupported | Design limit | Moving from trixie to a later Debian release is not tested and the backports pin would need rewriting | [MAINTENANCE](MAINTENANCE.md) |
+| Snapshot is not a backup | Design limit | Snapshots live on the same disk; a lost disk or passphrase loses them | [MAINTENANCE](MAINTENANCE.md) |
+
+## Release and packaging
+
+| Issue | Kind | Effect | Where |
+| --- | --- | --- | --- |
+| Releases are checksummed, not signed | Design limit | A sidecar proves integrity against itself, not publisher identity | [RELEASE_ARTIFACTS](RELEASE_ARTIFACTS.md) |
+| Staged packages can lag their source | Process | The image ships the `.deb` in `config/packages.chroot/`; desktop fixes committed after that build are absent | [MAINTENANCE](MAINTENANCE.md) |
+| Version label can lead the published image | Process | `VERSION` tracks the tree, the release tag tracks the published image; `release-consistency-test.sh` reports the difference | [VERSIONING](VERSIONING.md) |
