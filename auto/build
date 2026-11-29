@@ -1,4 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-lb build noauto "${@}" 2>&1 | tee "build-$(date +%Y%m%d-%H%M%S).log"
+# A build without SOURCE_DATE_EPOCH takes its timestamps from the clock, so two
+# builds of one commit differ even when nothing else does. Default it to the
+# commit time; an explicit value from the caller always wins. Not every tool in
+# the chain honours it, which is why docs/BUILD.md describes it as one input to
+# reproducibility rather than a guarantee.
+# This script runs through sudo, so git would otherwise refuse the checkout as
+# a repository owned by another user and the epoch would silently stay unset.
+repo_root=$(pwd)
+if [[ -z "${SOURCE_DATE_EPOCH:-}" ]] &&
+    git -c safe.directory="${repo_root}" rev-parse --git-dir >/dev/null 2>&1; then
+    commit_epoch=$(git -c safe.directory="${repo_root}" log -1 --format=%ct 2>/dev/null || true)
+    if [[ "${commit_epoch}" =~ ^[0-9]+$ ]]; then
+        export SOURCE_DATE_EPOCH="${commit_epoch}"
+    fi
+fi
+
+printf 'SOURCE_DATE_EPOCH=%s\n' "${SOURCE_DATE_EPOCH:-unset}"
+
+log="build-$(date -u +%Y%m%dT%H%M%SZ).log"
+printf 'Logging the build to %s\n' "${log}"
+
+lb build noauto "$@" 2>&1 | tee "${log}"
