@@ -31,5 +31,22 @@ SOURCE OF TRUTH/
 /test-vars.fd
 /test-disk.qcow2
 
+# Local-only source artwork copies and internal audit state
+/walls/
+/docs/CONSISTENCY.md
+
+# Validation output and test scratch space
+/validation-logs/
+/.validation/
+/tests/artifacts/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated per build by auto/config; the branding hook reads it and it must
+# never be committed, or the image identity would drift from VERSION.
+/config/includes.chroot/usr/share/fluorineos/version
+
 # OS / editor noise
 .DS_Store
+Thumbs.db
