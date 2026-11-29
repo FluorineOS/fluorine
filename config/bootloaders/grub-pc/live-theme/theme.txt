@@ -1,7 +1,7 @@
 desktop-image: "../splash.png"
-title-color: "#ffffff"
+title-color: "#e2e8f0"
 title-font: "Unifont Regular 16"
-title-text: "Live Boot Menu with GRUB"
+title-text: "FluorineOS"
 message-font: "Unifont Regular 16"
 terminal-font: "Unifont Regular 16"
 
@@ -13,7 +13,7 @@ terminal-font: "Unifont Regular 16"
         height = 20
         text = "@KEYMAP_SHORT@"
         align = "center"
-        color = "#ffffff"
+        color = "#6e7681"
 	font = "Unifont Regular 16"
 }
 
@@ -23,15 +23,15 @@ terminal-font: "Unifont Regular 16"
         width = 80%
         top = 52%
         height = 48%-80
-        item_color = "#a8a8a8"
+        item_color = "#6e7681"
 	item_font = "Unifont Regular 16"
-        selected_item_color= "#ffffff"
+        selected_item_color= "#b4f03a"
 	selected_item_font = "Unifont Regular 16"
         item_height = 16
         item_padding = 0
         item_spacing = 4
 	icon_width = 0
-	icon_heigh = 0
+	icon_height = 0
 	item_icon_space = 0
 }
 
@@ -43,9 +43,9 @@ terminal-font: "Unifont Regular 16"
         height = 16
         width = 70%
         font = "Unifont Regular 16"
-        text_color = "#000000"
-        fg_color = "#ffffff"
-        bg_color = "#a8a8a8"
-        border_color = "#ffffff"
+        text_color = "#e2e8f0"
+        fg_color = "#b4f03a"
+        bg_color = "#1c2229"
+        border_color = "#1c2229"
         text = "@TIMEOUT_NOTIFICATION_LONG@"
 }
