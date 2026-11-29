@@ -24,7 +24,7 @@ system summary in `flr-settings`, so neither duplicates a GUI the other replaces
 | Screenshot | `flr-shot` | `grim`, `slurp`, `wl-clipboard` | native | Region and full-screen capture, file plus clipboard, bound to Print and SUPER+SHIFT+S |
 | Calculator | Galculator | `galculator` | native (GTK3) | |
 | System monitor | `btop` | `btop` | terminal | The graphical summary lives in `flr-settings` |
-| Settings | `flr-settings` | `fluorine-desktop` | native (GTK4) | Every control delegates to the matching `flr-*` command |
+| Settings | `flr-settings` | `fluorine-desktop` | native (GTK4) | Nine sections; every control delegates to the matching `flr-*` command |
 | Bluetooth | Blueman | `blueman` | native (GTK3) | Waybar's Bluetooth module opens `flr-bt` |
 | Network | `nmtui` via `flr-tui` | `network-manager` | terminal | Waybar's network module opens it; no separate GUI editor is installed |
 | Audio | Pavucontrol | `pavucontrol` | native (GTK3) | Waybar's volume module opens it; `flr-osd` reports changes from the media keys |
@@ -88,24 +88,24 @@ The first session differs between the live medium and the installed system, and
 greetd drop-in and the live session profile already use.
 
 - **Live medium.** One notification, once per boot: `SUPER + Escape` opens the
-  system menu, where **Install FluorineOS** starts the installer, and `SUPER + /`
-  lists every keybinding. The marker lives in the live user's home, which the
+  system menu and `SUPER + D` opens the launcher, where **Install FluorineOS**
+  starts the installer; `SUPER + /` lists every keybinding. The marker lives in the live user's home, which the
   next boot recreates, so the card returns on the next live boot and never
   appears on an installed system. The keybind cheat sheet is deliberately not
   shown here: the live session has one job, and a wall of binds delays it.
 - **Installed system.** The first login opens the keybind cheat sheet once, then
   writes `~/.local/state/fluorine/onboarded`.
 
-The installer has no desktop icon. Hyprland draws no desktop, so
-`/etc/skel/Desktop/install-fluorineos.desktop` is only reachable by opening the
-file manager, and Fuzzel lists `/usr/share/applications` rather than home
-directories. The working path is the system menu: `flr-ctl` gates its installer
-entry on `/run/live` and runs `sudo /usr/bin/calamares` under the live sudoers
-grant. The `calamares` package also ships
-`/usr/share/applications/calamares.desktop` ("Install System",
-`sh -c "pkexec calamares"`), and the image ships no polkit rule for that action,
-so the sanctioned entry is the one in the system menu. `installer-cleanup`
-removes the shortcut and the installer itself from the installed system.
+The installer is in the launcher and the system menu. Fuzzel lists
+`/usr/local/share/applications/calamares.desktop`, installed on the live medium
+as **Install FluorineOS**; it runs `sudo /usr/bin/calamares` under the live
+sudoers grant. `flr-ctl` gates the same action on `/run/live`, which is why the
+system menu shows it only there. The local entry overrides Calamares' packaged
+`calamares.desktop`, whose polkit launch has no matching rule in this image and
+would fail. No desktop icon is shipped: Hyprland draws no desktop, so a file in
+`~/Desktop` would not be discoverable. `installer-cleanup` removes the launcher
+entry, the live session shims, and the installer itself from the installed
+system.
 
 Nothing on this path needs the network, an account, or a telemetry call. Help
 after the first login is in the system menu as well: **Keybinding Cheatsheet**

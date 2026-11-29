@@ -186,7 +186,9 @@ Key.
 
 ## Validation requirements
 
-Nothing in this document is a hardware verification. The image has not been
+`docs/KNOWN_ISSUES.md` collects the device limitations above, together with the
+behaviour that is written but not yet validated. Nothing in this document is a
+hardware verification. The image has not been
 booted on physical hardware as part of this change, and the following checks
 must be run on real machines before any compatibility claim is published.
 

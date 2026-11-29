@@ -92,6 +92,9 @@ for convenience, not a recommendation.
 
 ### Privacy
 
+`docs/PRIVACY.md` covers the same defaults from the network side: what talks to
+what, and what is redacted before it is written.
+
 - No telemetry package is installed, and no default service reports usage to a
   third party.
 - The Calamares `networkcfg` module is deliberately out of the sequence: it
@@ -125,6 +128,19 @@ discharging.
 Presentation mode (`flr-mode present`) stops `hypridle` for the duration, which
 also disables lock-on-sleep. That is a deliberate trade-off for presenting, and
 it means the session is unlocked after a resume in that mode.
+
+## Supply chain
+
+Package integrity rests on two signing keys, not on the transport: Debian's
+archive key for `trixie` and `trixie-backports`, and the FluorineOS archive key
+for the three project packages and later updates. The project key is scoped by
+`Signed-By` in the installed system rather than trusted globally. Workflow
+actions are pinned to commit SHAs.
+
+What is weaker: the archive key has no expiry, the staged project `.deb` files
+are unsigned, the ISO checksum is not itself signed, and the build container
+tag is mutable. [`DEPENDENCIES.md`](DEPENDENCIES.md) inventories every package
+source, the key fingerprint, the CI actions, and these residual risks.
 
 ## Known limitations
 

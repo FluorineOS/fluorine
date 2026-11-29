@@ -19,9 +19,13 @@ a person runs, after reading what it does.
 | Snapper configuration | `/usr/lib/fluorineos/snapper-init`, run once by the installer | Re-running it repairs and re-verifies an existing configuration |
 | Update workflow | `flr-update`, `flr-snapshot` | No timer, no daemon, no automatic apt run |
 
-Because the desktop files under `/etc/skel` are shipped by a package, an upgrade
-overwrites them. Anything a user changed in `$HOME` is untouched: the session
-reads `$HOME` first.
+An upgrade refreshes the copies under `/etc/skel`, so accounts created afterwards
+receive the current defaults. Existing home directories are not touched by
+`dpkg`, and the session reads `$HOME` first. Run `flr-config defaults` to see
+which packaged defaults moved since a home was created, and `flr-config check`
+to find a value the current release no longer applies. `docs/CUSTOMIZATION.md`
+covers merging defaults without discarding personal edits; `docs/UPGRADES.md`
+records the ownership and release-migration rules.
 
 ## APT configuration
 
@@ -185,7 +189,13 @@ consequences, and nothing in FluorineOS runs them for you.
 
 The image installs the three FluorineOS packages from `config/packages.chroot`,
 not from the APT repository, so the staged `.deb` files are part of the source
-tree. A release therefore has an order:
+tree.
+
+Before any of it, confirm the version agrees with itself:
+`bash tests/validation/release-consistency-test.sh` compares `VERSION` with the
+installer branding, the generated image identity, the newest tag, and the README
+download table. `docs/VERSIONING.md` says what is generated and what stays
+manual; `docs/CI.md` describes the whole gate. A release then has an order:
 
 1. Build each package from its repository (`dpkg-buildpackage -b -uc -us`).
 2. Copy the resulting `.deb` into `config/packages.chroot/`.
@@ -194,10 +204,11 @@ tree. A release therefore has an order:
 4. Publish the packages to the APT repository before publishing an image that
    expects them there.
 
-At the time of writing the staged `fluorine-desktop` is `0.15.1` while the
-source is `0.16.1`. That is a release step that has not been run, not a bug in
-the image: the built image simply ships the older desktop until the `.deb` is
-rebuilt and staged.
+A staged package can lag its source. That is a release step that has not been
+run, not a bug in the image: the built image ships whatever `.deb` is staged,
+so every desktop fix committed after that build is absent from it. The helper
+test prints the staged and source versions side by side rather than making this
+page repeat numbers that change on every commit.
 
 ## Runtime validation
 
