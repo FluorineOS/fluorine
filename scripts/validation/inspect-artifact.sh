@@ -637,11 +637,6 @@ read_root_sources() {
         "${branding}" flr_version_from_branding "shortVersion"
 }
 
-read_system_sources() {
-    ROOT_PATH="/"
-    read_root_sources
-}
-
 read_root_packages() {
     local status_file="${ROOT_PATH}/var/lib/dpkg/status"
 
