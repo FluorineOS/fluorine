@@ -6,7 +6,28 @@ set -euo pipefail
 # Owns the distribution identity files, the default hostname, and the matching
 # local hostname resolution entry.
 
+# The chroot receives one generated file from auto/config. Reading it here is what
+# keeps /etc/os-release and /etc/issue from being a second copy of the version: a
+# bump in VERSION either reaches this hook or the build stops.
+readonly version_file=/usr/share/fluorineos/version
+
+read_version() {
+    if [ ! -r "${version_file}" ]; then
+        printf 'branding: %s is missing; run auto/config before lb build\n' \
+            "${version_file}" >&2
+        return 1
+    fi
+
+    version=$(tr -d '[:space:]' <"${version_file}")
+    if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        printf 'branding: %s does not hold MAJOR.MINOR.PATCH: %s\n' \
+            "${version_file}" "${version:-empty}" >&2
+        return 1
+    fi
+}
+
 main() {
+    read_version
     write_os_release
     write_hostname
     write_hosts /etc/hosts fluorine
@@ -15,20 +36,24 @@ main() {
 }
 
 write_os_release() {
-    cat > /etc/os-release <<'EOF'
-PRETTY_NAME="FluorineOS 0.4.0 (Trixie)"
+    # Expanded: the version comes from the generated file, the codename is the
+    # fixed base and is not a per-build value.
+    cat > /etc/os-release <<EOF
+PRETTY_NAME="FluorineOS ${version} (Trixie)"
 NAME="FluorineOS"
-VERSION="0.4.0"
-VERSION_ID="0.4.0"
+VERSION="${version}"
+VERSION_ID="${version}"
+VERSION_CODENAME=trixie
 ID=fluorineos
 ID_LIKE=debian
 HOME_URL="https://github.com/FluorineOS"
 SUPPORT_URL="https://github.com/FluorineOS/fluorine/issues"
 BUG_REPORT_URL="https://github.com/FluorineOS/fluorine/issues"
+DOCUMENTATION_URL="https://github.com/FluorineOS/fluorine/tree/main/docs"
 EOF
     chmod 0644 /etc/os-release
 
-    printf '%s\n' 'FluorineOS 0.4.0 \n \l' > /etc/issue
+    printf 'FluorineOS %s \\n \\l\n' "${version}" > /etc/issue
     chmod 0644 /etc/issue
 }
 
