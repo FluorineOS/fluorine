@@ -12,8 +12,10 @@ procedure stored alongside the release record.
 - Run the plan against one identified build. Record for every run: ISO filename, byte
   size, SHA-256, the `fluorine` commit, and the `fluorine-desktop`,
   `fluorine-artwork`, and `fluorine-keyring` versions from `dpkg-query`.
-- Work top to bottom. Subsystem 1 through 18 apply to the live image; 19 through 28 apply
-  to the installed system; 29 checks artifact identity and applies to both.
+- Work top to bottom. Subsystems 1 through 18 apply to the live image; 19 through 28 apply
+  to the installed system; 29 checks artifact identity; 30 through 34 cover hardware,
+  service health, security, the application inventory, and regression, and each test
+  names its environment.
 - Attach evidence per test: the exact command and its output, a journal excerpt, or a
   screenshot path. A short "looks fine" is not evidence.
 - Every non-dry run of `run-qemu-live.sh` or `run-qemu-install.sh` writes
@@ -21,13 +23,24 @@ procedure stored alongside the release record.
   Every shared boot-gate run writes `<evidence>/gate.txt` instead. This document remains
   the canonical source of test IDs and procedures; both files are run metadata, not a
   second test plan.
+- `docs/QA_MATRIX.md` is the coverage view: it indexes every test below, groups it
+  into the release gate, the regression, hardware, and installer checklists, states the
+  evidence rules, and ranks the areas with no execution evidence. This file remains the
+  source for procedures and IDs; the matrix is derived from it and checked against it by
+  `tests/validation/test-matrix-test.sh`. Regenerate it with
+  `python3 tests/tools/gen-qa-matrix.py`, or pass `--check` to see whether the committed
+  file is stale.
 - Record results with `scripts/validation/record-result.sh`. The default ledger is
   `~/.local/share/fluorineos/validation/results.jsonl`, outside Git. Results recorded as
   PASS or FAIL must point at existing evidence outside the source repository.
 - Use disposable VM disks. Never run partitioning, formatting, `lb clean`, or recursive
-  deletion against the host or a real disk. See `AGENTS.md` section 6.
+  deletion against the host or a real disk.
 - Build only on the native ext4 workspace, never under `/mnt/c`. Start from a fresh build
   tree; do not resume a failed `live-build` tree (gotcha 10).
+- Static checks run separately and before any of this: `bash tests/run-all.sh` validates
+  syntax, manifests, package availability, and the contracts between components. It is
+  unprivileged and offline, it does not build or boot anything, and it does not replace a
+  single test below. See `tests/README.md`.
 
 ### Shared boot gate
 
@@ -232,8 +245,8 @@ Subsystem: ISO integrity and boot | Failure severity: High | Test environment: E
 
 - Preconditions: graphical QEMU display (or VNC) at 1920x1080.
 - Test procedure: boot normally and observe the first 60 seconds; do not log in manually.
-- Expected result: the live session reaches Hyprland with Waybar and the
-  `Install FluorineOS` desktop shortcut, with no greeter prompt.
+- Expected result: the live session reaches Hyprland with Waybar and an
+  `Install FluorineOS` launcher entry, with no greeter prompt.
 - Pass criteria: desktop is interactive; no greeter, no login prompt on tty1, no crash loop.
 
 ## 2. GRUB and Plymouth
@@ -310,13 +323,15 @@ Subsystem: Live environment | Failure severity: Medium | Test environment: E2 QE
 - Expected result: status active, default deny incoming, default allow outgoing.
 - Pass criteria: exact policy match; no unexpected allow rules.
 
-### LIVE-04 Installer shortcut launches without a password
+### LIVE-04 Installer entry launches without a password
 Subsystem: Live environment | Failure severity: High | Test environment: E2 QEMU live | Result status: NOT TESTED
 
 - Preconditions: live session, no installer running.
-- Test procedure: double-click `Install FluorineOS` on the desktop; confirm the
-  `/etc/sudoers.d/99-fluorine-live-installer` rule exists before launching.
-- Expected result: Calamares opens with no password prompt.
+- Test procedure: open Fuzzel with `SUPER + D` and select `Install FluorineOS`;
+  confirm the `/etc/sudoers.d/99-fluorine-live-installer` rule exists before
+  launching. Repeat from the system menu (`SUPER + Escape`).
+- Expected result: both entries show the installer and Calamares opens with no
+  password prompt.
 - Pass criteria: installer window appears within 10 seconds and no polkit/sudo prompt is
   shown.
 
@@ -858,12 +873,17 @@ Subsystem: Shipped flr-* utilities | Failure severity: High | Test environment: 
 ### UTIL-05 flr-doctor
 Subsystem: Shipped flr-* utilities | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
 
-- Preconditions: installed system; archive configured.
-- Test procedure: run `flr-doctor`, then `NO_COLOR=1 flr-doctor`; compare the report with
-  `systemctl --failed`, `wpctl status`, and `nmcli device status`.
-- Expected result: sections for OS and boot, graphics and session, audio and connectivity,
-  and services; tagged `[OK]`, `[WARN]`, `[INFO]` lines; readable without colour.
-- Pass criteria: no false OK for a known-broken service; no crash; exits 0.
+- Preconditions: installed system; archive configured; a desktop session.
+- Test procedure: run `flr-doctor`, then `NO_COLOR=1 flr-doctor`; run `flr-doctor
+  --offline --export <path>`; compare the report with `systemctl --failed`, `systemctl
+  --user --failed`, `hyprctl configerrors`, `wpctl status`, and `nmcli device status`.
+- Expected result: sections for OS and boot, desktop components, configuration files,
+  graphics and session, audio and connectivity, system services including failed units,
+  packages and commands, recent errors, and packages, disk, and recovery; tagged `[OK]`,
+  `[WARN]`, `[INFO]` lines; readable without colour; the export carries the same content
+  with identities replaced.
+- Pass criteria: no false OK for a known-broken service; no crash; exits 0; the exported
+  file is mode 0600 and contains no account name, no hostname, and no IPv4 address.
 
 ### UTIL-06 flr-keys
 Subsystem: Shipped flr-* utilities | Failure severity: Medium | Test environment: E3 QEMU installed | Result status: NOT TESTED
@@ -1139,16 +1159,19 @@ Subsystem: Calamares installer | Failure severity: Critical | Test environment: 
 - Preconditions: completed installation.
 - Test procedure: check
   `/etc/sudoers.d/99-fluorine-live-installer`,
-  `/etc/skel/Desktop/install-fluorineos.desktop`,
+  `/usr/local/share/applications/calamares.desktop`,
+  `/etc/profile.d/zzz-flr-live-session.sh`,
+  `/etc/systemd/system/greetd.service.d/live-session.conf`,
   `/home/<user>/Desktop/install-fluorineos.desktop`,
   `/etc/xdg/autostart/calamares-desktop-icon.desktop`,
   `/etc/calamares`, `/usr/share/calamares/branding/debian`,
   `/usr/share/applications/calamares-install-debian.desktop`, and
   `/usr/share/pixmaps/install-debian.png` on the installed system. Then read
   `/var/log/fluorineos-install/cleanup.log`.
-- Expected result: the sudoers rule, both shortcuts, the XDG autostart entry, the Debian
-  installer desktop entry, the Debian pixmap, the Debian branding directory, and the
-  Calamares configuration tree are all absent. `cleanup.log` lists each path as removed or
+- Expected result: the sudoers rule, the launcher entry, both live session shims, any
+  legacy shortcut, the XDG autostart entry, the Debian installer desktop entry, the
+  Debian pixmap, the Debian branding directory, and the Calamares configuration tree are
+  all absent. `cleanup.log` lists each path as removed or
   absent, with no FAILED lines.
 - Pass criteria: every listed path is absent, unrelated files under the same directories are
   untouched, and a second manual run of the cleanup helper exits 0 without changing
@@ -1394,10 +1417,11 @@ Subsystem: Post-install first boot | Failure severity: Medium | Test environment
 Subsystem: Post-install first boot | Failure severity: Critical | Test environment: E3 QEMU installed | Result status: NOT TESTED
 
 - Preconditions: installed system.
-- Test procedure: check the live installer sudoers file and shortcut, `sudo -l`, `/etc/hostname`,
-  and `/etc/timezone`.
-- Expected result: no live installer privileges or shortcuts; normal sudo for the user;
-  hostname and timezone from the installer.
+- Test procedure: check the live installer sudoers file and launcher entry, the
+  live session profile and greetd drop-in, `sudo -l`, `/etc/hostname`, and
+  `/etc/timezone`.
+- Expected result: no live installer privileges, launcher entry, or live session
+  shims; normal sudo for the user; hostname and timezone from the installer.
 - Pass criteria: all four correct.
 
 ### FIRST-05 Account, groups, and sudo
@@ -1517,11 +1541,16 @@ Subsystem: Recovery and troubleshooting | Failure severity: Critical | Test envi
 ### REC-02 Diagnostic report
 Subsystem: Recovery and troubleshooting | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
 
-- Preconditions: broken and healthy states.
-- Test procedure: run `flr-doctor` in both states; compare with the actual service state.
-- Expected result: the report identifies the failing subsystem with `[WARN]` or `[ERROR]`
-  and remains readable without colour.
-- Pass criteria: no false OK for the known failure and no false alarm in the healthy state.
+- Preconditions: broken and healthy states; a writable path outside the repository.
+- Test procedure: run `flr-doctor` in both states and compare with the actual service
+  state; then in the broken state run `flr-doctor --offline --export <path>`, read the
+  file, and run the same command again against the same path.
+- Expected result: the report identifies the failing subsystem with `[WARN]` and remains
+  readable without colour; the exported file has mode 0600, replaces the account name,
+  hostname, `/home/<name>`, IPv4, MAC, and UUID values, and the second run refuses to
+  overwrite it with exit status 3.
+- Pass criteria: no false OK for the known failure, no false alarm in the healthy state,
+  no identity in the exported copy, and no outbound request with `--offline`.
 
 ### REC-03 Recover from a broken Hyprland configuration
 Subsystem: Recovery and troubleshooting | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
@@ -1618,6 +1647,11 @@ Subsystem: Artifact version consistency | Failure severity: Critical | Test envi
   | `fluorine-desktop`, `fluorine-artwork`, `fluorine-keyring` | Independent | Must be present and report a valid version; versions are recorded, not required to equal the OS version. |
   | Other shipped `fluorine-*` packages | Independent | Recorded only. Enforced only when named in `--expected-packages`. |
 
+  `/etc/os-release` and `/etc/issue` are generated at build time: `auto/config` writes
+  `VERSION` into `config/includes.chroot/usr/share/fluorineos/version` and the branding
+  hook reads it. A mismatch between an artifact and the checkout therefore means the
+  artifact predates the checkout, not that the hook disagreed with itself; see
+  `docs/VERSIONING.md`.
 - Expected result: every exact source is present, parseable, and equal to the reference;
   the three required component packages are present; any extra `fluorine-*` packages are
   recorded; and any `--expected-packages` entries match exactly.
@@ -1635,7 +1669,344 @@ Subsystem: Artifact version consistency | Failure severity: Critical | Test envi
   Independent component versions may legitimately differ from the OS version; do not
   report that as a failure without an expected-packages entry.
 
-## 30. Release gate summary
+## 30. Hardware graphics and input
+
+These tests need E4: a physical machine with the GPU, panel, and devices named in the
+test. They cannot pass in QEMU, and a VM run must not be recorded against them.
+
+### GRAPH-01 Intel graphics session
+Subsystem: Hardware graphics | Failure severity: High | Test environment: E4 Physical | Result status: NOT TESTED
+
+- Preconditions: physical machine with Intel integrated graphics, Gen8 or newer for
+  the media driver. `hardware.list.chroot` ships `firmware-intel-graphics`,
+  `firmware-intel-sound`, `firmware-sof-signed`, `intel-media-va-driver`, and
+  `mesa-va-drivers`; `i965-va-driver` is deliberately absent.
+- Test procedure: boot the live medium, run `lspci -nnk | grep -A3 -i vga`, `journalctl
+  -b -k | grep -iE 'i915|xe'`, and `vainfo`. Open a video in a browser and check its
+  playback is hardware accelerated.
+- Expected result: the i915 or xe driver is bound; GuC/HuC/DMC firmware loads without
+  `Direct firmware load ... failed`; `vainfo` lists at least H.264 decode
+  (`VAEntrypointVLD`); no `*ERROR*` line from the driver at boot.
+- Pass criteria: driver bound, firmware loaded, at least one decode entry point present,
+  and no fatal driver error. A missing decode profile on Gen7 or older is expected and is
+  recorded as NOT APPLICABLE for `intel-media-va-driver`.
+
+### GRAPH-02 AMD graphics session
+Subsystem: Hardware graphics | Failure severity: High | Test environment: E4 Physical | Result status: NOT TESTED
+
+- Preconditions: physical machine with an AMD GPU. `firmware-amd-graphics` arrives
+  through the `firmware-linux` metapackage, and `mesa-va-drivers` provides VA-API.
+- Test procedure: boot the live medium, run `lspci -nnk | grep -A3 -i vga`, `journalctl
+  -b -k | grep -i amdgpu`, and `vainfo`.
+- Expected result: `amdgpu` is bound; no `amdgpu: firmware ... failed` or GPU reset line
+  at boot; `vainfo` lists H.264 and, on GCN or newer, HEVC decode; the desktop renders
+  without falling back to llvmpipe.
+- Pass criteria: driver bound, no firmware failure, decode profiles present, and
+  `hyprctl systeminfo` reports the AMD renderer rather than `llvmpipe`.
+
+### GRAPH-03 NVIDIA graphics through nouveau
+Subsystem: Hardware graphics | Failure severity: Medium | Test environment: E4 Physical | Result status: NOT TESTED
+
+- Preconditions: physical machine with an NVIDIA GPU, Turing or newer to exercise the
+  GSP path. `firmware-nvidia-graphics` supplies the GSP blobs; the proprietary driver is
+  not shipped and installing it is a documented user action, not a distribution feature.
+  `auto/config` appends `nvidia_drm.modeset=1 nvidia_drm.fbdev=1` to the live command
+  line.
+- Test procedure: boot the live medium, run `lspci -nnk | grep -A3 -i vga`,
+  `journalctl -b -k | grep -i nouveau`, and `hyprctl systeminfo`. If the panel stays
+  black, boot the Safe Graphics entry and record which entry worked.
+- Expected result: `nouveau` is bound and the Wayland session starts at native
+  resolution; GSP firmware loads on Turing and newer without `firmware ... failed`;
+  warnings about missing power management are acceptable and recorded.
+- Pass criteria: a usable graphical session on the normal entry. If only Safe Graphics
+  reaches a session, record FAIL with the serial log, and note in the release record that
+  the documented fallback worked.
+
+### GRAPH-04 Hybrid graphics switching
+Subsystem: Hardware graphics | Failure severity: Medium | Test environment: E4 Physical | Result status: NOT TESTED
+
+- Preconditions: laptop with integrated and discrete GPUs. `switcheroo-control` is
+  installed and is D-Bus activated, so no daemon runs at boot.
+- Test procedure: run `switcherooctl list`, `systemctl is-active switcheroo-control`, and
+  `busctl get-property net.hadess.SwitcherooControl /net/hadess/SwitcherooControl
+  net.hadess.SwitcherooControl GPUs`.
+- Expected result: both GPUs are listed with their default flag; `switcheroo-control`
+  reports `inactive` until first use, then `active`; `switcherooctl launch vainfo` runs and
+  reports the discrete renderer.
+- Pass criteria: both adapters enumerated and offload launch succeeds. Offload is not
+  expected to work with nouveau alone on every card; record the card and driver.
+
+### INPUT-01 Touchpad behaviour
+Subsystem: Hardware input | Failure severity: High | Test environment: E4 Physical | Result status: NOT TESTED
+
+- Preconditions: laptop with a precision touchpad. The shipped configuration
+  (`skel/.config/hypr/hyprland.lua`) sets `natural_scroll = true`, `tap_to_click = true`,
+  `disable_while_typing = true`, `middle_button_emulation = true`, and a three-finger
+  horizontal swipe that switches workspace.
+- Test procedure: run `hyprctl getoption input:touchpad:natural_scroll` (and the other
+  three keys), then use the panel: two-finger scroll, tap to click, three-finger tap for
+  middle click, type while the palm rests on the pad, and swipe three fingers
+  horizontally.
+- Expected result: each option reports `int: 1`; scrolling follows natural direction;
+  tap clicks; three-finger tap pastes the primary selection like a middle click; no cursor
+  jump while typing; the horizontal swipe changes workspace in the swiped direction.
+- Pass criteria: all five behaviours match the shipped configuration. A key that reports 1
+  but does not behave is a FAIL, because it means the compositor ignored the option.
+
+### INPUT-02 Removable media and USB hotplug
+Subsystem: Hardware input | Failure severity: Medium | Test environment: E4 Physical | Result status: NOT TESTED
+
+- Preconditions: `udisks2`, `exfatprogs`, and Thunar with `gvfs` are installed. One
+  pre-formatted exFAT stick and one ext4 stick are available.
+- Test procedure: plug each stick in turn, open it in Thunar, write and delete a file,
+  eject it, then hotplug a USB mouse and keyboard and check `hyprctl devices`.
+- Expected result: both sticks mount read-write under `/media/<user>/<label>` without a
+  password prompt for removable media; files persist after eject; new input devices appear
+  in `hyprctl devices` immediately and work without a session restart.
+- Pass criteria: exFAT and ext4 both writable, eject clean, and hotplugged input usable
+  within five seconds.
+
+### INPUT-03 Suspend and resume
+Subsystem: Hardware input | Failure severity: High | Test environment: E4 Physical | Result status: NOT TESTED
+
+- Preconditions: laptop on battery. `hypridle.conf` runs
+  `before_sleep_cmd = loginctl lock-session`, and IDLE-03 suspends after twenty minutes of
+  battery idle.
+- Test procedure: with a terminal and a browser open, run `systemctl suspend`; wake with
+  the power button; unlock; then repeat after the idle policy triggers. Run `journalctl -b
+  | grep -E 'PM: suspend|PM: resume'`.
+- Expected result: the session survives with the same windows; the lock screen is shown
+  before the display sleeps and after wake, never the desktop; network reconnects within
+  about ten seconds; touchpad, keyboard, audio, and brightness keys work after resume; the
+  journal shows one `PM: suspend entry` and a matching resume per cycle.
+- Pass criteria: no data loss, lock screen demanded on every wake, and no repeat resume
+  loop. A resume that requires a hard power cycle is a FAIL and blocks laptop sign-off.
+
+## 31. Session and service health
+
+### SVC-01 No failed units after boot
+Subsystem: System services | Failure severity: Critical | Test environment: E2 QEMU live, E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: booted live session or installed system, five minutes after reaching the
+  desktop.
+- Test procedure: run `systemctl --failed --no-pager` and `systemctl list-units
+  --state=failed --no-pager`; for each failed unit, read `systemctl status <unit>` and
+  `journalctl -b -u <unit>`.
+- Expected result: no failed units on a clean boot. Known-benign messages are not failed
+  units and do not count.
+- Pass criteria: both commands print zero failed units. Any failure is recorded with the
+  unit name and cause; a failed unit in the boot path is release-blocking.
+
+### SVC-02 Enabled units match the design
+Subsystem: System services | Failure severity: High | Test environment: E2 QEMU live, E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: `config/hooks/normal/0200-services.hook.chroot` owns enablement.
+- Test procedure: run `systemctl is-enabled` for `NetworkManager`, `bluetooth`,
+  `greetd`, `ufw`, `power-profiles-daemon`, `avahi-daemon`, and `cups.socket`; then for
+  `cups.service` and `cups.path`; finally `systemctl list-unit-files --state=enabled` on the
+  installed system.
+- Expected result: the seven units report `enabled`; `cups.service` and `cups.path`
+  report `disabled`, because printing is socket activated and `cups.path` would otherwise
+  start cupsd on every boot after the first print. On the installed system the same seven
+  are enabled, and `snapper-init` has disabled `snapper-boot.timer` and
+  `snapper-timeline.timer`, leaving `snapper-cleanup.timer` as the only snapper timer.
+- Pass criteria: every named unit in the expected state. A re-enabled `cups.service`
+  means a package upgrade undid the design and is a FAIL.
+
+### SVC-03 Socket activation and daemon residency
+Subsystem: System services | Failure severity: Medium | Test environment: E2 QEMU live, E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: fresh boot, nothing printed and no GPU switch requested yet.
+- Test procedure: run `systemctl is-active cups.service avahi-daemon.service
+  switcheroo-control.service`, then `lpstat -s` to trigger the socket, then re-check
+  `systemctl is-active cups.service`.
+- Expected result: cupsd is `inactive` before the first request and `active` after it;
+  avahi is `active`; switcheroo-control is `inactive` until the first D-Bus call. No unit
+  is in `activating` or `deactivating` at the desktop.
+- Pass criteria: state transitions as described. A cupsd resident from boot contradicts
+  `docs/PERFORMANCE.md` and is a FAIL.
+
+## 32. Security assurance
+
+Static checks for part of this section live in `tests/validation/security-test.sh`; the
+tests below are the runtime confirmations it cannot perform.
+
+### SEC-01 Sudo policy on the installed system
+Subsystem: Security | Failure severity: Critical | Test environment: E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: installed system, first-boot user created by Calamares. `users.conf`
+  sets `setRootPassword: false`, adds the user to `sudo`, and the installer writes
+  `/etc/sudoers.d/10-installer`.
+- Test procedure: run `passwd -S root`, `sudo -l`, `sudo -n true`; inspect
+  `ls -l /etc/sudoers.d/` and the content of every file there; confirm the live-only
+  `99-fluorine-live-installer` is absent.
+- Expected result: root reports `L` (locked); the user may run any command with `sudo`
+  and must type the password; `sudo -n true` fails with a password request; every drop-in
+  is mode `0440` and passes `visudo -c`.
+- Pass criteria: locked root, password required, no `NOPASSWD` entry for anything except
+  the removed live installer rule, and no world-writable drop-in.
+
+### SEC-02 Polkit rules and authorisation prompts
+Subsystem: Security | Failure severity: High | Test environment: E2 QEMU live, E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: default Debian polkit plus the live Calamares rule written by
+  `0400-live-calamares-polkit.hook.chroot`.
+- Test procedure: run `pkaction` and `ls /etc/polkit-1/rules.d/`; on the live medium
+  launch the installer from the launcher entry (LIVE-04); on the installed system attempt a
+  privileged action such as adding a printer or formatting a non-removable disk.
+- Expected result: the installed system has no FluorineOS polkit rule, so privileged GUI
+  actions prompt for the user password through the session agent; the live medium has none
+  either, because installer launch is granted by the sudoers rule, not polkit.
+- Pass criteria: no rule that grants a blanket `org.freedesktop.*` action without
+  authentication, and the prompt appears where Debian's defaults require it.
+
+### SEC-03 Installer privilege model
+Subsystem: Security | Failure severity: Critical | Test environment: E2 QEMU live | Result status: NOT TESTED
+
+- Preconditions: live session, installer launched from the launcher entry.
+- Test procedure: run `ps -o user=,cmd= -C calamares` while the installer is open; after
+  installation inspect `/target/etc/shadow` for `root` (or mount the target and read
+  `/etc/shadow`), `/etc/sudoers.d/10-installer`, and the absence of
+  `99-fluorine-live-installer`.
+- Expected result: Calamares runs as root through the single sudoers grant; the target
+  root entry is locked (`!`); the created user has a working sudo drop-in; the live-only
+  rule is gone.
+- Pass criteria: all four hold. A root password or a retained live rule is a FAIL.
+
+### SEC-04 User separation
+Subsystem: Security | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: installed system with one account; `sudo adduser tester` creates a
+  second. `users.conf` sets `home_permissions: "o700"`.
+- Test procedure: as the second user, run `ls -la /home/<first>`, `sudo -l`, `id`, and try
+  to read a file in the first home directory.
+- Expected result: the first home is mode `0700` and unreadable; the second user is not in
+  `sudo` (no manual group addition was made) and `sudo -n true` fails; `id` shows only the
+  groups Debian's `adduser` grants by default.
+- Pass criteria: no cross-account read and no unintended privilege. The `bluetooth`,
+  `video`, and `input` groups are granted by Calamares to the installed user only, not
+  inherited by new accounts.
+
+### SEC-05 Privacy: no telemetry and no identifier reuse
+Subsystem: Security | Failure severity: Medium | Test environment: E2 QEMU live, E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: `docs/SECURITY.md` states no popularity contest, crash reporter, or
+  usage reporting is installed; the Calamares `machineid` module regenerates the target
+  machine-id.
+- Test procedure: run `dpkg-query -W popularity-contest apport whoopsie 2>/dev/null`,
+  `systemctl list-units --all | grep -iE 'apport|whoopsie|telemetry'`, `cat /etc/machine-id`
+  on the live medium and on the target, and `grep -r connectivity /etc/NetworkManager/`.
+- Expected result: none of the three packages is installed; no reporting unit exists;
+  the target machine-id differs from the live medium's; NetworkManager's connectivity
+  setting is recorded as shipped, with no distribution-added endpoint.
+- Pass criteria: no reporting package, no reporting unit, distinct machine-id, and no
+  FluorineOS-specific outbound endpoint in the configuration.
+
+## 33. Application inventory
+
+### APP-01 Live application inventory
+Subsystem: Application inventory | Failure severity: High | Test environment: E2 QEMU live | Result status: NOT TESTED
+
+- Preconditions: live desktop. The shipped set is `hyprland.list.chroot` plus
+  `fluorine.list.chroot`: Hyprland, waybar, fuzzel, sway-notification-center, swaybg, grim,
+  slurp, wl-clipboard, brightnessctl, playerctl, kitty, thunar, greetd/tuigreet, and the
+  nineteen `flr-*` commands.
+- Test procedure: run `command -v` for every `flr-*` utility, then launch kitty, thunar,
+  fuzzel, a notification through `notify-send`, a screenshot through grim and slurp, and
+  `playerctl status`.
+- Expected result: every command resolves; each GUI opens within five seconds from the
+  launcher; no window opens with a missing-icon or missing-theme placeholder.
+- Pass criteria: all nineteen utilities resolve and every named application launches.
+  Record the exact failing binary if any, rather than "applications missing".
+
+### APP-02 Installed application inventory
+Subsystem: Application inventory | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: completed installation. `unpackfs` copies the live squashfs to the
+target, so the installed inventory starts identical to the live one; `packages.conf` runs
+no install operation and only removes `live-boot`, `live-config`, `calamares`,
+`calamares-settings-debian`, and the live-system packages, with `update_db: false`.
+- Test procedure: repeat APP-01 on the installed system, then run `dpkg-query -W
+  snapper btrfs-progs cryptsetup-initramfs` and `command -v flr-snapshot`.
+- Expected result: the same application set is present; the snapshot and encryption
+  tooling is installed; no package is missing that APP-01 found on the live medium.
+- Pass criteria: the live and installed inventories match, and the tools the desktop
+  calls (`flr-snapshot`, `snapper`) exist. A missing package here is a FAIL against PART-01
+  and BTRFS-01 as well.
+
+## 34. Regression checks
+
+### REG-01 Static suites against the release candidate
+Subsystem: Regression | Failure severity: Critical | Test environment: E1 Static | Result status: NOT TESTED
+
+- Preconditions: the exact commit that will be tagged, checked out on a Linux host with
+  the validators from `tests/README.md`.
+- Test procedure: run `bash tests/run-all.sh` and record the commit, the suite count, the
+  check count, and every `WARN` line.
+- Expected result: zero failures and zero skipped suites when the companion repositories
+  are present; every `WARN` is understood and named in the release record.
+- Pass criteria: exit status 0 with no FAIL line. A WARN about a staged `.deb` behind its
+  source is not a pass until the package is rebuilt.
+
+### REG-02 Previously fixed defects stay fixed
+Subsystem: Regression | Failure severity: High | Test environment: E1 Static, E2 QEMU live | Result status: NOT TESTED
+
+- Preconditions: each item below was a real defect that has been fixed. Where a static
+  suite now guards it, the suite is named; where none does, the manual check is the only
+  guard and is stated as such.
+- Test procedure: confirm each guard passes, and where the defect was behavioural, check
+  the behaviour once by hand.
+  1. Keyboard layout ignored by `flr-config`: guarded by `cross-subsystem-test.sh`;
+     check `flr-config` writes the layout the installer chose.
+  2. `flr-mode` left waybar transparent: guarded by `cross-subsystem-test.sh`; check the
+     bar is fully opaque after toggling present mode.
+  3. `flr-config` started before `hypridle`, so idle settings were not applied: guarded
+     by `cross-subsystem-test.sh`, which checks that `flr-config` and `hypridle.conf`
+     agree on the lock timeout; HYPR-04 confirms the autostart order, and `hyprctl` must
+     report the shipped idle policy after a config change.
+  4. `debian/install` used a glob that dropped files from the package: no static suite
+     asserts it, so the guard is `dpkg -L fluorine-desktop | grep flr-`, which must list
+     all nineteen utilities, and `dpkg -L fluorine-desktop | grep etc/skel`.
+  5. `sudo` printed "unable to resolve host": no static suite asserts it, so the guard is
+     reading `config/hooks/normal/0100-branding.hook.chroot` and then checking that
+     `/etc/hosts` contains a `127.0.1.1` line matching `/etc/hostname` on both the live
+     and the installed system.
+  6. Release notes promised a shim-based Secure Boot path: guarded by
+     `release-consistency-test.sh`; check the notes say Secure Boot must be disabled.
+- Expected result: every guard passes and each behavioural check matches its fix.
+- Pass criteria: no regression in any of the six. A regression here is evidence that a
+  static suite is too weak, so strengthen the suite in the same change.
+
+### REG-03 Package dependency changes
+Subsystem: Regression | Failure severity: High | Test environment: E2 QEMU live, E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: the release candidate packages, plus the previous release installed on
+  a second VM for the upgrade path.
+- Test procedure: on the installed system run `apt-get -s install --reinstall
+  fluorine-desktop fluorine-artwork fluorine-keyring`, `apt-cache policy` for every new
+  package name, and `apt-get -s full-upgrade` after adding the archive (UPG-01).
+- Expected result: the simulation proposes no removal of a base package, every new
+  dependency resolves from trixie or the archive, and no package is held back.
+- Pass criteria: no `The following packages will be REMOVED` line for a base package and
+  no unresolvable dependency. Record the full simulation output as evidence.
+
+### REG-04 Installer-to-installed parity
+Subsystem: Regression | Failure severity: High | Test environment: E2 QEMU live, E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: a completed installation, with the live medium still available for
+  comparison.
+- Test procedure: compare the live and target copies of `/etc/default/grub`,
+  `/etc/greetd/config.toml`, `/etc/skel/.config/hypr/hypridle.conf`, and
+  `/etc/os-release`. Diff them, then read each difference against
+  `docs/INSTALLER.md`.
+- Expected result: differences are exactly the documented ones: the target has no
+  live-only autologin, its hostname is the chosen one, its machine-id is new, and its
+  GRUB menu is regenerated by the installer. Kernel parameters, branding, and the desktop
+  configuration match.
+- Pass criteria: no undocumented divergence. A live-only unit or file surviving on the
+  target is a FAIL and overlaps CAL-04.
+
+## 35. Release gate summary
 
 The following tests block a release when they FAIL or are BLOCKED. Everything else may ship
 with a recorded, approved exception.
@@ -1654,8 +2025,12 @@ with a recorded, approved exception.
 | Bootloader | BOOT-01 |
 | First boot | FIRST-01, FIRST-04 |
 | Recovery | SNAP-03, REC-04 |
+| Session health | SVC-01, SVC-03 |
+| Privilege model | SEC-01, SEC-03 |
+| Installer parity | APP-02, REG-04 |
+| Regression floor | REG-01 |
 
-## 31. Known limitations of this plan
+## 36. Known limitations of this plan
 
 - The idle policy under test is the shipped one: dim 300 s, lock 600 s, suspend 1200 s on
   battery, no DPMS-off listener. If a DPMS listener is added, IDLE-01 through IDLE-03 must
@@ -1686,7 +2061,7 @@ with a recorded, approved exception.
   there does not replace ISO-03, GRUB-01, GRUB-02, or BOOT-03.
 - Documentation consistency is audited separately; this plan tests behaviour.
 
-## 32. Run record
+## 37. Run record
 
 Copy this block into the release record for every test run.
 
