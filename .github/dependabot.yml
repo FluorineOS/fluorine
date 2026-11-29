@@ -1,0 +1,14 @@
+version: 2
+
+# Actions are pinned to commit SHAs in both workflows, so an update is a commit
+# rather than a retag. Dependabot proposes those commits weekly and rewrites the
+# SHA while keeping the trailing version comment. It does not touch the
+# debian:trixie container tag, which is intentionally unpinned.
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci(deps)"

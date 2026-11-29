@@ -1,0 +1,72 @@
+name: Validation
+
+# Static validation only. Nothing in this workflow builds an ISO, boots a
+# machine, or installs a package, and no secret is referenced: the repositories
+# cloned below are public, and the token in GITHUB_TOKEN is the read-only one
+# already provided to every workflow.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validation-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEBIAN_FRONTEND: noninteractive
+  FLUORINEOS_VALIDATION_LOG_DIR: ${{ runner.temp }}/validation
+
+jobs:
+  static-checks:
+    name: Static validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the build tree
+        # Pinned to the v4 commit: a moved tag cannot change what runs here.
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check out the companion repositories
+        run: |
+          set -uo pipefail
+          # The sibling layout is the one the validation suites already look
+          # for, so no path overrides are needed in CI. A clone that fails, for
+          # example because the repository is private, is a warning and not a
+          # failure: the suites that need it report SKIP instead of passing.
+          for repo in fluorine-desktop fluorine-artwork; do
+              if ! git clone --depth 1 "https://github.com/FluorineOS/${repo}.git" "../${repo}"; then
+                  echo "::warning::${repo} is not cloneable; its checks will be skipped"
+              fi
+          done
+
+      - name: Install validators
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            desktop-file-utils \
+            jq \
+            lua5.4 \
+            python3-yaml \
+            shellcheck \
+            xz-utils
+
+      - name: Run static validation
+        run: bash tests/run-all.sh
+
+      - name: Upload validation logs
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: validation-logs
+          path: ${{ runner.temp }}/validation
+          retention-days: 7
+          if-no-files-found: ignore
