@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -uo pipefail
+set -euo pipefail
 
 # Non-destructive Phase 4 validation: the Calamares installer configuration and
 # the three target-side helpers.
@@ -303,7 +303,7 @@ test_grub_defaults() {
 
 test_live_privileges() {
     local hook="${REPO}/config/hooks/normal/0400-live-calamares-polkit.hook.chroot"
-    local desktop="${REPO}/config/includes.chroot/etc/skel/Desktop/install-fluorineos.desktop"
+    local desktop="${REPO}/config/includes.chroot/usr/local/share/applications/calamares.desktop"
 
     # Extract the rule lines from the hook so both the semantic assertions and
     # visudo see exactly what the image ships, not the explanatory comments.
@@ -315,7 +315,7 @@ test_live_privileges() {
     contains sudoers-env-keep "${TMP}/sudoers.fixture" 'env_keep \+= "WAYLAND_DISPLAY XDG_RUNTIME_DIR XDG_SESSION_TYPE"'
     contains sudoers-single-command "${TMP}/sudoers.fixture" '^%sudo ALL=\(ALL\) NOPASSWD: /usr/bin/calamares$'
 
-    contains desktop-exec "${desktop}" '^Exec=sudo calamares$'
+    contains desktop-exec "${desktop}" '^Exec=sudo /usr/bin/calamares$'
     not_contains desktop-no-preserve-env "${desktop}" 'sudo -E'
     not_contains desktop-no-env-command "${desktop}" 'Exec=.*env '
 
@@ -376,7 +376,7 @@ make_snapper_stub() {
     mkdir -p "${dir}"
     cat > "${dir}/snapper" <<'EOF'
 #!/usr/bin/env bash
-set -uo pipefail
+set -euo pipefail
 case "${1:-}" in
     --no-dbus)
         shift
@@ -514,7 +514,10 @@ test_cleanup() {
         "${root}/etc/skel/Desktop" \
         "${root}/home/tester/Desktop" \
         "${root}/usr/share/applications" \
+        "${root}/usr/local/share/applications" \
         "${root}/usr/share/pixmaps" \
+        "${root}/etc/profile.d" \
+        "${root}/etc/systemd/system/greetd.service.d" \
         "${root}/etc/calamares/modules" \
         "${root}/usr/share/calamares/branding/debian"
 
@@ -527,6 +530,9 @@ test_cleanup() {
     : > "${root}/home/tester/Desktop/install-fluorineos.desktop"
     printf 'keep\n' > "${root}/home/tester/Desktop/notes.txt"
     : > "${root}/usr/share/applications/calamares-install-debian.desktop"
+    : > "${root}/usr/local/share/applications/calamares.desktop"
+    : > "${root}/etc/profile.d/zzz-flr-live-session.sh"
+    : > "${root}/etc/systemd/system/greetd.service.d/live-session.conf"
     : > "${root}/usr/share/pixmaps/install-debian.png"
     printf 'quiet splash\n' > "${root}/etc/calamares/modules/partition.conf"
     : > "${root}/usr/share/calamares/branding/debian/logo.png"
@@ -543,6 +549,9 @@ test_cleanup() {
         /etc/xdg/autostart/calamares-desktop-icon.desktop \
         /etc/skel/Desktop/install-fluorineos.desktop \
         /home/tester/Desktop/install-fluorineos.desktop \
+        /usr/local/share/applications/calamares.desktop \
+        /etc/profile.d/zzz-flr-live-session.sh \
+        /etc/systemd/system/greetd.service.d/live-session.conf \
         /usr/share/applications/calamares-install-debian.desktop \
         /usr/share/pixmaps/install-debian.png \
         /etc/calamares \

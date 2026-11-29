@@ -150,7 +150,7 @@ for repo in "${DESKTOP}" "${REPO}/../fluorine-artwork" \
     name=$(sed -n '1s/^\([a-z0-9-]*\) (.*/\1/p' "${repo}/debian/changelog")
     [ -n "${name}" ] || continue
     source_version=$(sed -n '1s/^[^(]* (\([^)]*\)).*/\1/p' "${repo}/debian/changelog")
-    staged=$(ls "${REPO}/config/packages.chroot/${name}"_*.deb 2>/dev/null | head -1)
+    staged=$(find "${REPO}/config/packages.chroot" -maxdepth 1 -name "${name}_*.deb" -print 2>/dev/null | head -n 1 || true)
     [ -n "${staged}" ] || continue
     staged_version=$(basename "${staged}" .deb)
     staged_version=${staged_version#"${name}"_}
