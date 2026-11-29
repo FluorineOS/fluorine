@@ -47,6 +47,9 @@ __pycache__/
 # never be committed, or the image identity would drift from VERSION.
 /config/includes.chroot/usr/share/fluorineos/version
 
+# Local-only agent instructions
+/AGENTS.md
+
 # OS / editor noise
 .DS_Store
 Thumbs.db
