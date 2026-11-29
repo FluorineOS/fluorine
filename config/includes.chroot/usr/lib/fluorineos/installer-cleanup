@@ -16,6 +16,12 @@ set -euo pipefail
 # and deletes its contents, and the only glob is the desktop shortcut in user
 # home directories, which is matched by exact file name.
 #
+# The live session shims are removed too: the tty1 profile hook and the greetd
+# drop-in exist only to start the live medium, and the installed system must
+# reach its normal greeter without a conditional live path. The skel shortcut
+# entry is retained for media built before the launcher entry replaced it; an
+# absent path is normal.
+#
 # Idempotent: a second run finds nothing to remove and exits 0.
 
 log_dir=""
@@ -29,6 +35,9 @@ failed=0
 readonly REQUIRED_FILES=(
     /etc/sudoers.d/99-fluorine-live-installer
     /etc/xdg/autostart/calamares-desktop-icon.desktop
+    /usr/local/share/applications/calamares.desktop
+    /etc/profile.d/zzz-flr-live-session.sh
+    /etc/systemd/system/greetd.service.d/live-session.conf
     /etc/skel/Desktop/install-fluorineos.desktop
 )
 

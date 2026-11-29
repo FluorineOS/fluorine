@@ -15,11 +15,23 @@ fi
 # (#1C2229), title, greeting, input, and buttons use green (#B4F03A), body text
 # uses white (#E2E8F0), the container paints the black canvas, and the time is
 # muted darkgray.
+#
+# The greeting names the release so the login screen identifies the installed
+# version without a second copy of it here. A missing file falls back to the
+# product name rather than printing an empty version.
+greeting="FluorineOS  //  sign in"
+if [ -r /usr/share/fluorineos/version ]; then
+    version=$(tr -d '[:space:]' </usr/share/fluorineos/version)
+    if [ -n "${version}" ]; then
+        greeting="FluorineOS ${version}  //  sign in"
+    fi
+fi
+
 exec tuigreet \
     --time \
     --remember \
     --asterisks \
-    --greeting "FluorineOS  //  sign in" \
+    --greeting "${greeting}" \
     --greet-align left \
     --window-padding 2 \
     --container-padding 2 \
