@@ -2,8 +2,10 @@
 Type=Application
 Version=1.0
 Name=Install FluorineOS
+GenericName=System Installer
 Comment=Install FluorineOS on this computer
-Exec=sudo calamares
+Exec=sudo /usr/bin/calamares
+TryExec=/usr/bin/calamares
 Icon=calamares
 Terminal=false
 Categories=System;

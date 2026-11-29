@@ -1,7 +1,8 @@
 # FluorineOS installer contracts
 
-This document is the authoritative statement of what the Calamares installer in
-this repository does and does not support. It describes the configured
+The user-facing walkthrough, including download, media, and first boot, is
+`docs/INSTALL.md`. This document is the authoritative statement of what the
+Calamares installer in this repository does and does not support. It describes the configured
 behaviour, not the result of an installation run: every runtime claim below is
 marked with its evidence level.
 
@@ -14,8 +15,8 @@ Evidence levels used here:
 | Deferred | Requires a real installation, boot, or firmware. Recorded in `TEST_PLAN.md` as NOT TESTED. |
 
 Nothing in this repository records a completed installation of the current
-configuration. The only executed install in `SOURCE_OF_TRUTH/BUILD_STATUS.md`
-used ext4 with a swap partition and an earlier module sequence.
+configuration. The last documented executed install used ext4 with a swap
+partition and an earlier module sequence, so it does not prove this sequence.
 
 ## 1. Module sequence and configuration ownership
 
@@ -203,15 +204,18 @@ Defaults:%sudo env_keep += "WAYLAND_DISPLAY XDG_RUNTIME_DIR XDG_SESSION_TYPE"
 ```
 
 There is no `/usr/bin/env` grant: `sudo env <command>` is unrestricted root. The
-desktop entry runs `sudo calamares`; the three Wayland variables Calamares needs
+launcher entry runs `sudo /usr/bin/calamares`; the three Wayland variables Calamares needs
 are preserved with `env_keep`, which cannot inject `LD_PRELOAD` into a root
 process the way an unrestricted environment grant can.
 
 `installer-cleanup` runs inside the target and removes, idempotently:
 
 - `/etc/sudoers.d/99-fluorine-live-installer` (the rule above)
-- `/etc/skel/Desktop/install-fluorineos.desktop` and the same file in every user
-  home directory
+- `/usr/local/share/applications/calamares.desktop`, the live launcher entry
+- `/etc/profile.d/zzz-flr-live-session.sh` and the greetd
+  `live-session.conf` drop-in, which exist only to start the live medium
+- any legacy `/etc/skel/Desktop/install-fluorineos.desktop` or home-directory
+  shortcut from media built before the launcher entry replaced it
 - `/etc/xdg/autostart/calamares-desktop-icon.desktop`, whose `Exec` binary is
   removed with the Debian Calamares packaging and which otherwise fails on every
   login
