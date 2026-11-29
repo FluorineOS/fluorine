@@ -43,9 +43,12 @@ FLR_DISK_SIZE_SPEC=""
 FLR_VARS_PATH=""
 FLR_VARS_EXISTS=0
 
+# The exit status is configurable so an executable that maps helper failures
+# onto its own preflight code can set FLR_DIE_STATUS instead of redefining this
+# function and silently replacing the library copy.
 flr_die() {
     printf 'error: %s\n' "$*" >&2
-    exit 1
+    exit "${FLR_DIE_STATUS:-1}"
 }
 
 flr_warn() {

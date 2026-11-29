@@ -20,11 +20,9 @@ REPO_ROOT=$(dirname -- "${SCRIPT_DIR}")
 # shellcheck source=lib/qemu-common.sh
 source "${SCRIPT_DIR}/lib/qemu-common.sh"
 
-# Helper failures are preflight failures in this executable.
-flr_die() {
-    printf 'error: %s\n' "$*" >&2
-    exit "${GATE_EXIT_PREFLIGHT}"
-}
+# Helper failures are preflight failures in this executable. qemu-common reads
+# this when it exits through flr_die; no local override is needed.
+FLR_DIE_STATUS=${GATE_EXIT_PREFLIGHT}
 
 MODE=""
 ISO_ARG=""
