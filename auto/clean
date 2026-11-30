@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# The cache paths below are relative to the repository root, which is also where
+# live-build keeps its state. Work from the root whatever the caller's cwd is.
+REPO_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+cd -- "${REPO_ROOT}"
+
 # Preserve the bootstrap package cache and bootstrap stages unless the caller
 # explicitly asks for a full purge. This keeps normal clean cycles fast while
 # still allowing a destructive reset when it is intentional.

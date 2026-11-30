@@ -6,12 +6,14 @@ set -euo pipefail
 # commit time; an explicit value from the caller always wins. Not every tool in
 # the chain honours it, which is why docs/BUILD.md describes it as one input to
 # reproducibility rather than a guarantee.
-# This script runs through sudo, so git would otherwise refuse the checkout as
-# a repository owned by another user and the epoch would silently stay unset.
-repo_root=$(pwd)
+# live-build writes its state under the working directory, and this script is
+# invoked through sudo, so work from the repository root regardless of the
+# caller's cwd. The same path feeds the safe.directory override below.
+REPO_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+cd -- "${REPO_ROOT}"
 if [[ -z "${SOURCE_DATE_EPOCH:-}" ]] &&
-    git -c safe.directory="${repo_root}" rev-parse --git-dir >/dev/null 2>&1; then
-    commit_epoch=$(git -c safe.directory="${repo_root}" log -1 --format=%ct 2>/dev/null || true)
+    git -c safe.directory="${REPO_ROOT}" rev-parse --git-dir >/dev/null 2>&1; then
+    commit_epoch=$(git -c safe.directory="${REPO_ROOT}" log -1 --format=%ct 2>/dev/null || true)
     if [[ "${commit_epoch}" =~ ^[0-9]+$ ]]; then
         export SOURCE_DATE_EPOCH="${commit_epoch}"
     fi
@@ -22,4 +24,17 @@ printf 'SOURCE_DATE_EPOCH=%s\n' "${SOURCE_DATE_EPOCH:-unset}"
 log="build-$(date -u +%Y%m%dT%H%M%SZ).log"
 printf 'Logging the build to %s\n' "${log}"
 
-lb build noauto "$@" 2>&1 | tee "${log}"
+# Capture the pipeline status instead of letting errexit end the script with no
+# explanation. pipefail makes ${status} the lb exit status, not tee's, and the
+# exit at the end keeps the caller's failure signal intact.
+status=0
+lb build noauto "$@" 2>&1 | tee "${log}" || status=$?
+
+if [ "${status}" -ne 0 ]; then
+    printf '\nBuild failed with status %s.\n' "${status}" >&2
+    printf 'The full log is %s.\n' "${log}" >&2
+    printf 'Partial artifacts from this run may remain in the tree; run auto/clean\n' >&2
+    printf 'before retrying so a later build does not pick them up.\n' >&2
+fi
+
+exit "${status}"

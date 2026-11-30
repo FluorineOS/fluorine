@@ -44,7 +44,10 @@ field() {
     printf '%s=%s\n' "${key}" "${value//$'\n'/ }"
 }
 
-version=$(cat "${REPO}/VERSION" 2>/dev/null || true)
+# A release build passes the tag version in FLUORINE_VERSION; auto/config uses
+# that same value for the image name. Prefer it, so provenance describes the ISO
+# that was actually built rather than whatever VERSION currently says.
+version=${FLUORINE_VERSION:-$(cat "${REPO}/VERSION" 2>/dev/null || true)}
 commit="unknown"
 describe="unknown"
 dirty="unknown"
