@@ -293,6 +293,18 @@ EOF
     else
         bad gate-firmware-evidence-files
     fi
+    if [ -f "${case_evidence}/TEST-ARTIFACT.txt" ] &&
+        grep -q 'not a release output' "${case_evidence}/TEST-ARTIFACT.txt"; then
+        ok gate-test-artifact-marker
+    else
+        bad gate-test-artifact-marker
+    fi
+    if [ -f "${case_evidence}/qemu-command.txt" ] &&
+        grep -q -- '-no-user-config' "${case_evidence}/qemu-command.txt"; then
+        ok gate-common-machine-args
+    else
+        bad gate-common-machine-args
+    fi
     no_leftover_vars gate-firmware-cleanup "${case_tmp}"
 
     # Successful direct-kernel boot to graphical.target.

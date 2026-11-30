@@ -107,8 +107,10 @@ run_suite() {
         bash "${script}" 2>&1 | tee "${log}"
         rc=${PIPESTATUS[0]}
     else
-        bash "${script}" >"${log}" 2>&1
-        rc=$?
+        # Capture the status instead of letting errexit end the run: a failing
+        # suite must be recorded, and the remaining suites must still execute.
+        rc=0
+        bash "${script}" >"${log}" 2>&1 || rc=$?
     fi
 
     counts=$(sed -n 's/.*Summary: \([0-9]\{1,\}\) passed, \([0-9]\{1,\}\) failed.*/\1 \2/p' "${log}" | tail -n 1)
@@ -144,7 +146,7 @@ run_suite() {
     printf '   %s checks, %s failed\n' "${passed}" "${failed}"
 
     if [ "${verbose}" -eq 0 ]; then
-        grep -E '^(FAIL|WARN|SKIP)' "${log}" | sed 's/^/   /' | head -n 12
+        grep -E '^(FAIL|WARN|SKIP)' "${log}" 2>/dev/null | sed 's/^/   /' | head -n 12 || true
         printf '   full log: %s\n' "${log}"
     fi
 }
