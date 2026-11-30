@@ -414,3 +414,26 @@ idle lock is documented incorrectly for the shipped package (VA-06), and three
 behavioural decisions remain open (VA-05, VA-08, and the recurring package rebuild).
 Once the two packages are rebuilt and published, the tree can enter the build-and-boot
 stage; every item in section 8 still needs executed evidence before any release claim.
+
+## 11. Follow-up (2026-12-01)
+
+Findings closed after this audit, and what remains. The sections above are kept as the
+record of the state they describe.
+
+| Finding | Status | Evidence |
+| --- | --- | --- |
+| VA-01 staged payload lag | **Closed** | `fluorine-desktop` 0.17.0 and `fluorine-artwork` 0.8.1 were rebuilt from the current companion sources on native ext4 with `scripts/publish-deb.sh`, lintian raised no errors, both were restaged in `config/packages.chroot`, and the signed archive now serves 0.17.0, 0.8.1, and 0.0.2. |
+| VA-06 idle-lock sources disagree | **Closed** | The shipped `etc/skel/.config/fluorine/config.lua` and `flr-settings` now carry `idle_lock = 600`, matching `hypridle.conf` (600 s) and the documentation. |
+| VA-20 `flr-keys` has no `killactive` label | **Closed** | The 0.17.0 `flr-keys` maps `killactive` to "close this window"; the staged package contains it. |
+| Unsigned release sidecar under MSYS | **Closed** | `release-verify.sh` writes one canonical two-space form instead of depending on `sha256sum` output. |
+| `validation.yml` never ran | **Closed (new finding)** | GitHub rejected the workflow because workflow-level `env` used the `runner` context; every run failed in 0 s with no jobs. The log path now uses `github.workspace`, and the upload path stays inside the workspace. |
+| A build could publish a stale ISO | **Closed (new finding)** | `auto/build` now fails unless exactly one ISO exists, is non-empty, and is newer than the build start. |
+
+Remaining, unchanged by the fixes:
+
+- VA-05 (software rendering on every live boot) and VA-08 (`opencode.json` permission
+  breadth) are still maintainer decisions.
+- No build, boot, install, or hardware run has been executed. Section 8 remains the gate.
+- The published image and README still describe 0.2.0; a 0.4.0 image does not exist yet.
+- `VERSION` 0.4.0 and the newest tag `v0.2.0` still differ, which is expected until the
+  next release is tagged but blocks a version-consistency claim today.

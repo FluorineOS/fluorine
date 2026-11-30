@@ -201,7 +201,6 @@ new test ID; do not mark a build reproducible without the diff output.
 
 | Blocker | Why it blocks |
 | --- | --- |
-| Staged `fluorine-desktop_0.15.1` behind source `0.16.4` | The image would ship none of the current desktop fixes |
 | Newest tag `v0.2.0` behind `VERSION` 0.4.0 | The published artifact and the tree would disagree |
 | No executed build in this review | Nothing here proves the flags, hooks, or package sets still produce a bootable image |
 | Unpinned mirrors and mutable project archive | Two builds of one commit can differ; provenance explains it but does not prevent it |

@@ -243,7 +243,6 @@ consistency check, not a signature; the release assets are unsigned.
 | No executed build | Nothing here proves the flags, hooks, and package sets produce a bootable ISO on the current trixie snapshot | Release engineer, on a Linux host |
 | No boot-gate run | Firmware handoff and headless live boot are unproven for the current inputs | Release engineer |
 | No installer run | Calamares partitioning, LUKS1, and dual boot are unverified by this audit | QA |
-| Staged `fluorine-desktop_0.15.1` behind its source | The image would ship old desktop packages; the test suite warns, it does not fail | Companion repository release |
 | Newest tag `v0.2.0` behind `VERSION` 0.4.0 | A tag build and the tree would disagree until a 0.4.0 tag exists | Maintainer |
 | Unpinned mirrors and mutable project archive | Two builds of one commit can differ; provenance explains a difference but cannot prevent it | Maintainer |
 | No static validation gate on tags | `validation.yml` runs on pull requests and `main`, not on tag pushes, so the release build does not require the suite to have passed | Maintainer |
