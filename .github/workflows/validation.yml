@@ -21,7 +21,10 @@ concurrency:
 
 env:
   DEBIAN_FRONTEND: noninteractive
-  FLUORINEOS_VALIDATION_LOG_DIR: ${{ runner.temp }}/validation
+  # github.workspace is available at workflow scope; runner.temp is not. Using
+  # the runner context here made GitHub reject the whole workflow, so every run
+  # failed in 0 seconds with no jobs created.
+  FLUORINEOS_VALIDATION_LOG_DIR: ${{ github.workspace }}/validation-logs
 
 jobs:
   static-checks:
@@ -67,6 +70,6 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: validation-logs
-          path: ${{ runner.temp }}/validation
+          path: ${{ github.workspace }}/validation-logs
           retention-days: 7
           if-no-files-found: ignore
