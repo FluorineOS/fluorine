@@ -14,8 +14,8 @@ source "${SCRIPT_DIR}/lib/qemu-common.sh"
 # shellcheck source=lib/qemu-manifest.sh
 source "${SCRIPT_DIR}/lib/qemu-manifest.sh"
 
-MEMORY=4096
-CPUS=4
+MEMORY="${FLUORINEOS_VM_MEMORY:-4096}"
+CPUS="${FLUORINEOS_VM_CPUS:-4}"
 
 EXPORT_WIN=0
 DRY_RUN=0
@@ -45,6 +45,8 @@ Options:
   --sha256-file PATH      Verify the ISO with this sha256sum file.
   --evidence-dir DIR      Evidence directory. Must be outside the repository.
   --serial-socket PATH    Also expose serial traffic on a Unix socket.
+  --memory MB             Guest memory. Default 4096.
+  --cpus N                Guest vCPUs. Default 4.
   --dry-run               Validate and print the plan; create nothing.
   --require-kvm           Fail unless KVM is available.
   --export-win            Copy the selected ISO to Windows Downloads first.
@@ -52,7 +54,8 @@ Options:
 
 Environment:
   FLUORINEOS_ISO, FLUORINEOS_ISO_SHA256_FILE, FLUORINEOS_EVIDENCE_DIR,
-  FLUORINEOS_SERIAL_SOCKET, FLUORINEOS_VNC
+  FLUORINEOS_SERIAL_SOCKET, FLUORINEOS_VNC, FLUORINEOS_VM_MEMORY,
+  FLUORINEOS_VM_CPUS
 
 Without --iso, the launcher reads VERSION and accepts only one matching
 live-build output, including the doubled-architecture .hybrid.iso name.
@@ -62,6 +65,7 @@ EOF
 }
 
 cleanup() {
+    flr_stop_qemu
     if [ -n "${VARS_COPY}" ] && [ -f "${VARS_COPY}" ]; then
         rm -f -- "${VARS_COPY}"
     fi
@@ -134,6 +138,16 @@ main() {
                 SERIAL_SOCKET_REQUESTED=$2
                 shift 2
                 ;;
+            --memory)
+                [ "$#" -ge 2 ] || flr_die "option --memory requires an argument"
+                MEMORY=$2
+                shift 2
+                ;;
+            --cpus)
+                [ "$#" -ge 2 ] || flr_die "option --cpus requires an argument"
+                CPUS=$2
+                shift 2
+                ;;
             --dry-run)
                 DRY_RUN=1
                 shift
@@ -166,6 +180,7 @@ main() {
     flr_require_cmd sha256sum
     flr_require_cmd realpath
     flr_require_cmd stat
+    flr_validate_vm_resources "${MEMORY}" "${CPUS}"
 
     if [ -z "${ISO_REQUESTED}" ]; then
         iso_version=$(flr_detect_version) ||
@@ -201,16 +216,20 @@ main() {
         flr_require_kvm
     fi
     flr_build_gpu_args "${VNC_DISPLAY}"
+    flr_build_base_args "${MEMORY}" "${CPUS}" fluorineos-live
+    flr_build_net_args
 
     flr_print_environment
 
     if [ "${DRY_RUN}" -eq 1 ]; then
-        printf 'Dry run: no evidence directory, firmware copy, export, manifest, or QEMU process was created.\n'
+        printf 'Dry run: no evidence directory, firmware copy, qemu-command.txt, qemu.log, export, manifest, or QEMU process was created.\n'
         return 0
     fi
 
     flr_require_cmd jq
     mkdir -p -- "${FLR_EVIDENCE_DIR}"
+    FLR_QEMU_LOG="${FLR_EVIDENCE_DIR}/qemu.log"
+    FLR_QEMU_COMMAND_FILE="${FLR_EVIDENCE_DIR}/qemu-command.txt"
     options_json=$(flr_manifest_sanitize_args "${ORIGINAL_ARGS[@]}") ||
         flr_die "cannot sanitize command-line options"
     flr_manifest_init "run-qemu-live.sh" "${MEMORY}" "${CPUS}" "${options_json}" \
@@ -219,6 +238,7 @@ main() {
         "ISO verified; checksum status ${FLR_CHECKSUM_STATUS}; acceleration ${FLR_ACCEL}"
     printf 'Manifest: %s\n' "${FLR_MANIFEST_PATH}"
 
+    flr_write_test_marker
     flr_write_artifact_record
     flr_write_environment_record "${MEMORY}" "${CPUS}"
 
@@ -231,20 +251,18 @@ main() {
 
     printf 'Booting %s\n' "${FLR_ISO_PATH}"
     printf 'Serial log: %s\n' "${FLR_SERIAL_LOG}"
+    printf 'QEMU log: %s\n' "${FLR_QEMU_LOG}"
 
     flr_manifest_stage qemu RUNNING "QEMU is starting"
-    qemu-system-x86_64 \
-        -machine q35 \
-        "${FLR_ACCEL_ARGS[@]}" \
-        -m "${MEMORY}" \
-        -smp "${CPUS}" \
+    flr_start_qemu \
+        "${FLR_QEMU_BASE_ARGS[@]}" \
         "${FLR_FIRMWARE_ARGS[@]}" \
         "${FLR_GPU_ARGS[@]}" \
         -cdrom "${FLR_ISO_PATH}" \
         -boot d \
-        -netdev user,id=net0 \
-        -device virtio-net-pci,netdev=net0 \
-        "${FLR_SERIAL_ARGS[@]}" || qemu_status=$?
+        "${FLR_QEMU_NET_ARGS[@]}" \
+        "${FLR_SERIAL_ARGS[@]}"
+    flr_wait_qemu || qemu_status=$?
 
     if [ "${qemu_status}" -eq 0 ]; then
         flr_manifest_stage qemu PASS \

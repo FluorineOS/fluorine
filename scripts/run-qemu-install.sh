@@ -14,8 +14,8 @@ source "${SCRIPT_DIR}/lib/qemu-common.sh"
 # shellcheck source=lib/qemu-manifest.sh
 source "${SCRIPT_DIR}/lib/qemu-manifest.sh"
 
-MEMORY=4096
-CPUS=4
+MEMORY="${FLUORINEOS_VM_MEMORY:-4096}"
+CPUS="${FLUORINEOS_VM_CPUS:-4}"
 DISK_SIZE="${FLUORINEOS_DISK_SIZE:-25G}"
 
 BOOT_DISK=0
@@ -54,6 +54,8 @@ Options:
   --reuse-disk            Allow an existing QCOW2 disk to be reused.
   --boot-disk             Boot the installed disk instead of the installer ISO.
   --disk-size SIZE        Size for a new disk (default 25G).
+  --memory MB             Guest memory. Default 4096.
+  --cpus N                Guest vCPUs. Default 4.
   --dry-run               Validate and print the plan; create nothing.
   --require-kvm           Fail unless KVM is available.
   -h, --help              Show this help.
@@ -61,7 +63,8 @@ Options:
 Environment:
   FLUORINEOS_ISO, FLUORINEOS_ISO_SHA256_FILE, FLUORINEOS_EVIDENCE_DIR,
   FLUORINEOS_SERIAL_SOCKET, FLUORINEOS_VNC, FLUORINEOS_DISK_IMAGE,
-  FLUORINEOS_VARS_IMAGE, FLUORINEOS_DISK_SIZE
+  FLUORINEOS_VARS_IMAGE, FLUORINEOS_DISK_SIZE, FLUORINEOS_VM_MEMORY,
+  FLUORINEOS_VM_CPUS
 
 Disk images must be under the evidence directory. Existing images require
 --reuse-disk; --boot-disk implies reuse. Block devices, symlinks, backing
@@ -71,6 +74,10 @@ to <evidence>/manifest.json for every non-dry run.
 EOF
 }
 
+cleanup() {
+    flr_stop_qemu
+}
+
 on_exit() {
     local status=$?
 
@@ -78,6 +85,7 @@ on_exit() {
     if [ "${FLR_MANIFEST_ACTIVE:-0}" -eq 1 ]; then
         flr_manifest_finalize "${status}" || true
     fi
+    cleanup
     exit "${status}"
 }
 
@@ -126,6 +134,16 @@ main() {
                 DISK_SIZE=$2
                 shift 2
                 ;;
+            --memory)
+                [ "$#" -ge 2 ] || flr_die "option --memory requires an argument"
+                MEMORY=$2
+                shift 2
+                ;;
+            --cpus)
+                [ "$#" -ge 2 ] || flr_die "option --cpus requires an argument"
+                CPUS=$2
+                shift 2
+                ;;
             --reuse-disk)
                 REUSE_DISK=1
                 shift
@@ -163,6 +181,7 @@ main() {
     [[ "${DISK_SIZE}" =~ ^[0-9]+[KkMmGgTtPp]$ ]] ||
         flr_die "invalid disk size: ${DISK_SIZE}"
     FLR_DISK_SIZE_SPEC=${DISK_SIZE}
+    flr_validate_vm_resources "${MEMORY}" "${CPUS}"
 
     flr_require_cmd qemu-system-x86_64
     flr_require_cmd qemu-img
@@ -218,6 +237,8 @@ main() {
         flr_require_kvm
     fi
     flr_build_gpu_args "${VNC_DISPLAY}"
+    flr_build_base_args "${MEMORY}" "${CPUS}" fluorineos-install
+    flr_build_net_args
 
     if [ "${BOOT_DISK}" -eq 1 ] && [ "${FLR_VARS_EXISTS}" -eq 0 ]; then
         flr_warn "booting the installed disk with a new UEFI variable store; NVRAM boot entries will not be preserved"
@@ -226,13 +247,15 @@ main() {
     flr_print_environment
 
     if [ "${DRY_RUN}" -eq 1 ]; then
-        printf 'Dry run: no evidence directory, disk, firmware copy, manifest, or QEMU process was created.\n'
+        printf 'Dry run: no evidence directory, disk, firmware copy, qemu-command.txt, qemu.log, manifest, or QEMU process was created.\n'
         return 0
     fi
 
     flr_require_cmd jq
     mkdir -p -- "${FLR_EVIDENCE_DIR}"
     mkdir -p -- "$(dirname -- "${FLR_DISK_PATH}")"
+    FLR_QEMU_LOG="${FLR_EVIDENCE_DIR}/qemu.log"
+    FLR_QEMU_COMMAND_FILE="${FLR_EVIDENCE_DIR}/qemu-command.txt"
     options_json=$(flr_manifest_sanitize_args "${ORIGINAL_ARGS[@]}") ||
         flr_die "cannot sanitize command-line options"
     flr_manifest_init "run-qemu-install.sh" "${MEMORY}" "${CPUS}" "${options_json}" \
@@ -241,6 +264,7 @@ main() {
         "Disk and ISO checks complete; checksum status ${FLR_CHECKSUM_STATUS}; acceleration ${FLR_ACCEL}"
     printf 'Manifest: %s\n' "${FLR_MANIFEST_PATH}"
 
+    flr_write_test_marker
     flr_write_artifact_record
     flr_write_environment_record "${MEMORY}" "${CPUS}"
 
@@ -259,6 +283,8 @@ main() {
         flr_manifest_stage disk-prepare PASS "Existing QCOW2 disk reused"
     fi
 
+    flr_write_disk_info
+
     if [ "${BOOT_DISK}" -eq 1 ]; then
         boot_args=(-boot c)
         printf 'Booting the installed disk\n'
@@ -267,20 +293,18 @@ main() {
         printf 'Booting the installer from %s\n' "${FLR_ISO_PATH}"
     fi
     printf 'Serial log: %s\n' "${FLR_SERIAL_LOG}"
+    printf 'QEMU log: %s\n' "${FLR_QEMU_LOG}"
 
     flr_manifest_stage qemu RUNNING "QEMU is starting"
-    qemu-system-x86_64 \
-        -machine q35 \
-        "${FLR_ACCEL_ARGS[@]}" \
-        -m "${MEMORY}" \
-        -smp "${CPUS}" \
+    flr_start_qemu \
+        "${FLR_QEMU_BASE_ARGS[@]}" \
         "${FLR_FIRMWARE_ARGS[@]}" \
         "${FLR_GPU_ARGS[@]}" \
         "${boot_args[@]}" \
         -drive "file=${FLR_DISK_PATH},format=qcow2,if=virtio" \
-        -netdev user,id=net0 \
-        -device virtio-net-pci,netdev=net0 \
-        "${FLR_SERIAL_ARGS[@]}" || qemu_status=$?
+        "${FLR_QEMU_NET_ARGS[@]}" \
+        "${FLR_SERIAL_ARGS[@]}"
+    flr_wait_qemu || qemu_status=$?
 
     if [ "${qemu_status}" -eq 0 ]; then
         flr_manifest_stage qemu PASS \

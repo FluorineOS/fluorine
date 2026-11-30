@@ -42,6 +42,11 @@ FLR_DISK_REUSE=0
 FLR_DISK_SIZE_SPEC=""
 FLR_VARS_PATH=""
 FLR_VARS_EXISTS=0
+FLR_QEMU_PID=""
+FLR_QEMU_LOG=""
+FLR_QEMU_COMMAND_FILE=""
+FLR_QEMU_BASE_ARGS=()
+FLR_QEMU_NET_ARGS=()
 
 # The exit status is configurable so an executable that maps helper failures
 # onto its own preflight code can set FLR_DIE_STATUS instead of redefining this
@@ -612,6 +617,132 @@ flr_build_serial_args() {
     fi
 }
 
+flr_validate_vm_resources() {
+    local memory=$1
+    local cpus=$2
+
+    [[ "${memory}" =~ ^[1-9][0-9]*$ ]] ||
+        flr_die "invalid memory allocation: ${memory}"
+    [[ "${cpus}" =~ ^[1-9][0-9]*$ ]] ||
+        flr_die "invalid CPU allocation: ${cpus}"
+}
+
+# Shared machine-level arguments. Every launcher and the boot gate use this
+# builder so q35, acceleration, memory, CPU count, and user-config isolation
+# cannot drift between validation paths.
+flr_build_base_args() {
+    local memory=$1
+    local cpus=$2
+    local name=$3
+
+    flr_validate_vm_resources "${memory}" "${cpus}"
+    FLR_QEMU_BASE_ARGS=(
+        -name "${name}"
+        -machine q35
+        "${FLR_ACCEL_ARGS[@]}"
+        -m "${memory}"
+        -smp "${cpus}"
+        -no-user-config
+    )
+}
+
+# The only network backend either launcher may use: user-mode NAT with a
+# virtio NIC. There are no host port forwards, bridges, tap devices, or
+# passthrough devices, so the guest cannot reach a host service by address.
+flr_build_net_args() {
+    FLR_QEMU_NET_ARGS=(
+        -netdev "user,id=net0"
+        -device "virtio-net-pci,netdev=net0"
+    )
+}
+
+flr_write_test_marker() {
+    local file=""
+
+    [ -n "${FLR_EVIDENCE_DIR:-}" ] || return 0
+    file="${FLR_EVIDENCE_DIR}/TEST-ARTIFACT.txt"
+    {
+        printf 'FLUORINEOS VM VALIDATION - TEST ARTIFACT\n'
+        printf '\n'
+        printf 'This directory is disposable validation state, not a release output.\n'
+        printf 'Do not publish, sign, upload, or attach it as a FluorineOS artifact.\n'
+        printf 'The ISO referenced below is an input, not a product of this run.\n'
+        printf '\n'
+        printf 'created_utc=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        printf 'iso=%s\n' "${FLR_ISO_PATH:-none}"
+        printf 'disk=%s\n' "${FLR_DISK_PATH:-none}"
+        printf 'serial_log=%s\n' "${FLR_SERIAL_LOG:-none}"
+        printf 'qemu_log=%s\n' "${FLR_QEMU_LOG:-none}"
+    } > "${file}" || flr_die "cannot write test artifact marker: ${file}"
+}
+
+flr_write_qemu_command() {
+    local arg=""
+
+    [ -n "${FLR_EVIDENCE_DIR:-}" ] || return 0
+    FLR_QEMU_COMMAND_FILE="${FLR_EVIDENCE_DIR}/qemu-command.txt"
+    {
+        printf 'qemu-system-x86_64'
+        for arg in "$@"; do
+            printf ' %q' "${arg}"
+        done
+        printf '\n'
+    } > "${FLR_QEMU_COMMAND_FILE}" ||
+        flr_die "cannot write QEMU command record: ${FLR_QEMU_COMMAND_FILE}"
+}
+
+flr_write_disk_info() {
+    [ -n "${FLR_DISK_PATH:-}" ] || return 0
+    [ -f "${FLR_DISK_PATH}" ] || return 0
+    command -v qemu-img >/dev/null 2>&1 || return 0
+
+    if ! qemu-img info -- "${FLR_DISK_PATH}" > "${FLR_EVIDENCE_DIR}/disk-info.txt"; then
+        flr_warn "could not record qemu-img info for ${FLR_DISK_PATH}"
+        return 0
+    fi
+    qemu-img info --output=json -- "${FLR_DISK_PATH}" \
+        > "${FLR_EVIDENCE_DIR}/disk-info.json" 2>/dev/null ||
+        flr_warn "could not record the JSON disk information"
+}
+
+flr_start_qemu() {
+    [ -n "${FLR_EVIDENCE_DIR:-}" ] || flr_die "evidence directory must be resolved before QEMU"
+    FLR_QEMU_LOG="${FLR_EVIDENCE_DIR}/qemu.log"
+    : > "${FLR_QEMU_LOG}" || flr_die "cannot create QEMU log: ${FLR_QEMU_LOG}"
+    flr_write_qemu_command "$@"
+
+    qemu-system-x86_64 "$@" >> "${FLR_QEMU_LOG}" 2>&1 &
+    FLR_QEMU_PID=$!
+}
+
+flr_wait_qemu() {
+    local status=0
+
+    [ -n "${FLR_QEMU_PID}" ] || return 0
+    wait "${FLR_QEMU_PID}" || status=$?
+    FLR_QEMU_PID=""
+    return "${status}"
+}
+
+flr_stop_qemu() {
+    local pid=${FLR_QEMU_PID}
+    local waited=0
+
+    [ -n "${pid}" ] || return 0
+    if kill -0 "${pid}" 2>/dev/null; then
+        kill -TERM "${pid}" 2>/dev/null || true
+        while kill -0 "${pid}" 2>/dev/null && [ "${waited}" -lt 5 ]; do
+            sleep 1
+            waited=$((waited + 1))
+        done
+        if kill -0 "${pid}" 2>/dev/null; then
+            kill -KILL "${pid}" 2>/dev/null || true
+        fi
+    fi
+    wait "${pid}" 2>/dev/null || true
+    FLR_QEMU_PID=""
+}
+
 flr_validate_qcow2() {
     local path=$1
     local info=""
@@ -864,6 +995,8 @@ flr_write_environment_record() {
         printf 'cpus=%s\n' "${cpus}"
         printf 'serial_log=%s\n' "${FLR_SERIAL_LOG}"
         printf 'serial_socket=%s\n' "${FLR_SERIAL_SOCKET:-none}"
+        printf 'qemu_log=%s\n' "${FLR_QEMU_LOG:-none}"
+        printf 'qemu_command=%s\n' "${FLR_QEMU_COMMAND_FILE:-none}"
         printf 'evidence_dir=%s\n' "${FLR_EVIDENCE_DIR}"
         printf 'repo_version=%s\n' "${FLR_REPO_VERSION}"
         printf 'source_branch=%s\n' "${FLR_SOURCE_BRANCH}"

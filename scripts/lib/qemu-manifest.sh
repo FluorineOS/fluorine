@@ -174,6 +174,7 @@ flr_manifest_init() {
 
     if ! jq -n \
         --arg schema "fluorineos.validation.manifest/1" \
+        --arg artifact_class "test" \
         --arg run_id "${FLR_RUN_ID}" \
         --arg started "${started}" \
         --arg launcher "${launcher}" \
@@ -192,6 +193,8 @@ flr_manifest_init() {
         --arg dirty "${FLR_SOURCE_DIRTY:-unknown}" \
         --arg repo_version "${FLR_REPO_VERSION:-unknown}" \
         --arg qemu_version "${FLR_QEMU_VERSION:-unknown}" \
+        --arg qemu_log "${FLR_QEMU_LOG:-}" \
+        --arg qemu_command "${FLR_QEMU_COMMAND_FILE:-}" \
         --arg acceleration "${FLR_ACCEL:-unknown}" \
         --arg classification "${FLR_ENV_CLASS:-unknown}" \
         --argjson kvm_available "${kvm_available}" \
@@ -211,6 +214,8 @@ flr_manifest_init() {
         --argjson stages "${stages_json}" \
         '{
             schema: $schema,
+            artifact_class: $artifact_class,
+            release_eligible: false,
             run_id: $run_id,
             started_utc: $started,
             updated_utc: $started,
@@ -238,6 +243,8 @@ flr_manifest_init() {
             },
             environment: {
                 qemu_version: $qemu_version,
+                qemu_log: (if $qemu_log == "" then null else $qemu_log end),
+                qemu_command: (if $qemu_command == "" then null else $qemu_command end),
                 acceleration: $acceleration,
                 classification: $classification,
                 kvm_available: $kvm_available,

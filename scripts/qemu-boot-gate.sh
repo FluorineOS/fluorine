@@ -153,8 +153,10 @@ cleanup() {
     if [ -n "${FIRMWARE_VARS}" ] && [ -f "${FIRMWARE_VARS}" ]; then
         rm -f -- "${FIRMWARE_VARS}"
     fi
+    # TMP_DIR holds the mount point and, in live mode, copied kernel and initrd
+    # files. Removing only the directory would leave the copies behind.
     if [ -n "${TMP_DIR}" ] && [ -d "${TMP_DIR}" ]; then
-        rmdir -- "${TMP_DIR}" 2>/dev/null || true
+        rm -rf -- "${TMP_DIR}" 2>/dev/null || true
     fi
 }
 
@@ -425,12 +427,8 @@ start_qemu() {
     local -a args=()
     local arg=""
 
-    args+=(
-        -machine q35
-        "${FLR_ACCEL_ARGS[@]}"
-        -m "${MEMORY}"
-        -smp "${CPUS}"
-    )
+    flr_build_base_args "${MEMORY}" "${CPUS}" "fluorineos-gate-${MODE}"
+    args+=("${FLR_QEMU_BASE_ARGS[@]}")
 
     if [ "${MODE}" = "firmware" ]; then
         args+=(
@@ -459,6 +457,7 @@ start_qemu() {
     done
     printf '\n'
 
+    flr_write_qemu_command "${args[@]}"
     qemu-system-x86_64 "${args[@]}" > "${QEMU_LOG}" 2>&1 &
     QEMU_PID=$!
 }
@@ -605,6 +604,8 @@ main() {
     : > "${SERIAL_LOG}" || flr_die "cannot create serial log: ${SERIAL_LOG}"
     : > "${QEMU_LOG}" || flr_die "cannot create QEMU log: ${QEMU_LOG}"
     flr_build_serial_args ""
+    FLR_QEMU_LOG=${QEMU_LOG}
+    flr_write_test_marker
 
     configure_acceleration
     configure_patterns
