@@ -167,8 +167,8 @@ These are source and artifact facts, not test results.
 
 - Latest published image: `v0.2.0`, `FluorineOS-0.2.0-amd64.iso`, 1390624768 bytes,
   SHA-256 `9b8c045e0a5d27cfd7d148a5ca720d7e59533c6eaa9d0b51f93ae3abd7fed780`.
-- Build tree label: `0.4.0` (unreleased). Staged packages: `fluorine-desktop 0.15.1`,
-  `fluorine-artwork 0.8.0`, `fluorine-keyring 0.0.2`.
+- Build tree label: `0.4.0` (unreleased). Staged packages: `fluorine-desktop 0.17.0`,
+  `fluorine-artwork 0.8.1`, `fluorine-keyring 0.0.2`.
 - Archive serves the same three versions; `Release.gpg` and `InRelease` verify against the
   packaged key, fingerprint `DCF8 D117 1411 43E6 5F93 0B55 206E 4955 40B3 6253`.
 - Hyprland `0.55.x` from `trixie-backports`, pinned at priority 900 with the

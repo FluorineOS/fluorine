@@ -366,11 +366,12 @@ Ranked by combination of blast radius and absence of any execution evidence.
    mount option, a swapfile inside a snapshot, or an initramfs without
    `cryptsetup-initramfs` produces a system that installs successfully and never
    boots. No test in this plan has been executed.
-3. **The staged desktop package is behind its source.** `config/packages.chroot`
-   carries `fluorine-desktop_0.15.1` while the source is `0.16.4`, so a built
-   image would ship none of the current fixes, including the `flr-config`
-   ordering and opacity fixes that REG-02 asserts. Until the `.deb` is rebuilt,
-   REG-02, UTIL-03, UTIL-07 and CAL-04 are unverifiable as claimed.
+3. **The staged payload now matches its source.** `config/packages.chroot` carries
+   `fluorine-desktop_0.17.0` and `fluorine-artwork_0.8.1`, rebuilt from the current
+   source on 2026-12-01 and published to the signed archive; the earlier
+   `0.15.1`/`0.8.0` drift that made REG-02, UTIL-03, UTIL-07 and CAL-04
+   unverifiable is closed. Those tests are still unexecuted, so their behaviour
+   remains unproven.
 4. **Version identity is inconsistent between the tree and the published
    artifact.** `VERSION`, branding, and `/etc/issue` say 0.4.0; the README and the
    newest tag say 0.2.0. VER-01 and REG-01 warn; a release would publish a
