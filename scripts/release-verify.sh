@@ -162,11 +162,14 @@ if [ "${MODE}" = "generate" ]; then
         exit 3
     fi
 
-    # sha256sum writes the digest and the bare filename, which is what the
-    # published sidecar and `sha256sum -c` both expect. Write to a partial file
-    # first so an interrupted run leaves no half-written manifest behind.
+    # Write the canonical two-space form explicitly. sha256sum's own output is
+    # "digest  name" on Linux but "digest *name" in binary mode, and consumers
+    # that only accept the first form would reject the sidecar. Write to a
+    # partial file first so an interrupted run leaves no half-written manifest.
     partial="${MANIFEST}.partial"
-    if ! ( cd -- "${DIR}" && sha256sum -- "${ISO_NAME}" ) >"${partial}"; then
+    digest=$(digest_of "${iso}")
+    if [ -z "${digest}" ] ||
+        ! printf '%s  %s\n' "${digest}" "${ISO_NAME}" >"${partial}"; then
         rm -f -- "${partial}"
         printf 'error: cannot write %s\n' "${MANIFEST}" >&2
         exit 3
@@ -178,8 +181,13 @@ if [ "${MODE}" = "generate" ]; then
     printf 'sidecar, not who produced either of them.\n'
 
     # Re-read what was written; a sidecar that does not verify is worse than none.
-    if printf '%s  %s\n' "$(digest_of "${iso}")" "${ISO_NAME}" |
-        cmp -s -- - "${MANIFEST}"; then
+    # Compare the parsed fields rather than the byte-for-byte line: sha256sum
+    # writes "digest  name" but a binary-mode build (MSYS) writes "digest *name",
+    # and both are valid input for `sha256sum -c`.
+    recorded_digest=$(awk 'NR == 1 { print tolower($1) }' "${MANIFEST}")
+    recorded_name=$(awk 'NR == 1 { sub(/^[^[:space:]]+[[:space:]]+\*?/, ""); print }' "${MANIFEST}")
+    if [ "${recorded_digest}" = "$(digest_of "${iso}")" ] &&
+        [ "${recorded_name}" = "${ISO_NAME}" ]; then
         printf 'PASS  the new sidecar matches the artifact\n'
         exit 0
     fi

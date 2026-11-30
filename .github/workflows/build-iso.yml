@@ -127,16 +127,28 @@ jobs:
           set -euo pipefail
           iso="FluorineOS-${VERSION}-amd64.iso"
 
-          source=""
+          # Require exactly one candidate. Picking the first match would hide a
+          # stale ISO from an earlier build and publish the wrong bytes.
+          candidates=()
           for candidate in FluorineOS-*-amd64.hybrid.iso FluorineOS-*-amd64.iso; do
             if [ -f "${candidate}" ]; then
-              source="${candidate}"
-              break
+              candidates+=("${candidate}")
             fi
           done
 
-          if [ -z "${source}" ]; then
+          if [ "${#candidates[@]}" -eq 0 ]; then
             printf 'No FluorineOS ISO was produced by live-build.\n' >&2
+            exit 1
+          fi
+          if [ "${#candidates[@]}" -ne 1 ]; then
+            printf 'Expected exactly one built ISO, found %d:\n' "${#candidates[@]}" >&2
+            printf '  %s\n' "${candidates[@]}" >&2
+            exit 1
+          fi
+
+          source=${candidates[0]}
+          if [ ! -s "${source}" ]; then
+            printf 'The built ISO is empty: %s\n' "${source}" >&2
             exit 1
           fi
 
