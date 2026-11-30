@@ -9,6 +9,10 @@ live-config
 live-config-systemd
 cryptsetup
 btrfs-progs
+# Calamares unpacks the live squashfs during install. squashfs-tools is only a
+# Recommends of the installer, so without it an offline install depends on the
+# install-recommends policy and can fail at the wrong moment.
+squashfs-tools
 dosfstools
 e2fsprogs
 

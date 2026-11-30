@@ -120,14 +120,30 @@ detect_fstype() {
     findmnt -no FSTYPE "${root_prefix}/" 2>/dev/null || true
 }
 
-# True when /.snapshots is a separate mount (the @snapshots subvolume) rather
-# than a plain directory inside the root subvolume.
+# True when /.snapshots is a separate Btrfs subvolume (the @snapshots
+# subvolume) rather than a plain directory inside the root subvolume.
+#
+# Comparing st_dev is wrong: every subvolume of one filesystem reports the same
+# device number, so the old check warned about the shipped layout even when
+# @snapshots was mounted correctly. Btrfs subvolume IDs come from btrfs-progs
+# and are independent of the mount namespace, unlike findmnt inside a chroot.
+#
+# Returns 0 for a separate subvolume, 1 for a directory inside the root
+# subvolume, and 2 when the boundary cannot be determined (btrfs missing or an
+# unexpected output shape).
 snapshots_is_separate_mount() {
-    local root_dev="" snapshots_dev=""
+    local root_id=""
+    local snapshots_id=""
 
-    root_dev=$(stat -c %d "${root_prefix}/" 2>/dev/null) || return 1
-    snapshots_dev=$(stat -c %d "${root_prefix}/.snapshots" 2>/dev/null) || return 1
-    [ "${root_dev}" != "${snapshots_dev}" ]
+    command -v btrfs >/dev/null 2>&1 || return 2
+
+    root_id=$(btrfs subvolume show "${root_prefix:-/}" 2>/dev/null |
+        awk -F: '/Subvolume ID:/ { gsub(/[[:space:]]/, "", $2); print $2; exit }')
+    snapshots_id=$(btrfs subvolume show "${root_prefix}/.snapshots" 2>/dev/null |
+        awk -F: '/Subvolume ID:/ { gsub(/[[:space:]]/, "", $2); print $2; exit }')
+
+    [ -n "${root_id}" ] && [ -n "${snapshots_id}" ] || return 2
+    [ "${root_id}" != "${snapshots_id}" ]
 }
 
 ensure_snapshots_dir() {
@@ -140,7 +156,9 @@ ensure_snapshots_dir() {
         return 0
     fi
 
-    if ! snapshots_is_separate_mount; then
+    local separate=0
+    snapshots_is_separate_mount || separate=$?
+    if [ "${separate}" -eq 1 ]; then
         # Snapper still works, but snapshots land inside the root subvolume,
         # which means a rollback of / also moves the snapshot store and snapshot
         # writes churn every later snapshot. Report it instead of hiding it.

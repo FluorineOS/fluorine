@@ -2,7 +2,7 @@ fluorine-desktop
 fluorine-artwork
 fluorine-keyring
 
-# LUKS2 root unlocking in the initramfs; the crypttab and initramfs modules
+# Encrypted-root unlocking in the initramfs; the crypttab and initramfs modules
 # ask for it. Firmware, microcode, and the rest of the device support live in
 # hardware.list.chroot.
 cryptsetup-initramfs
