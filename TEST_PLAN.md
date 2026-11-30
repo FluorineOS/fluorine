@@ -169,6 +169,10 @@ These are source and artifact facts, not test results.
   SHA-256 `9b8c045e0a5d27cfd7d148a5ca720d7e59533c6eaa9d0b51f93ae3abd7fed780`.
 - Build tree label: `0.4.0` (unreleased). Staged packages: `fluorine-desktop 0.17.0`,
   `fluorine-artwork 0.8.1`, `fluorine-keyring 0.0.2`.
+- Candidate build from commit `6988b14` (workflow run 46488116477, 2026-11-30):
+  `FluorineOS-0.4.0-amd64.iso`, 1,763,031,040 bytes, `.sha256` verified inside CI;
+  UEFI firmware handoff (ISO-03) and headless live boot to `graphical.target` (ISO-04)
+  both passed. The run uploaded the image as a workflow artifact; nothing was published.
 - Archive serves the same three versions; `Release.gpg` and `InRelease` verify against the
   packaged key, fingerprint `DCF8 D117 1411 43E6 5F93 0B55 206E 4955 40B3 6253`.
 - Hyprland `0.55.x` from `trixie-backports`, pinned at priority 900 with the
@@ -216,7 +220,7 @@ Subsystem: ISO integrity and boot | Failure severity: High | Test environment: E
 - Pass criteria: all four values correct and no legacy BIOS/isolinux entry is required.
 
 ### ISO-03 UEFI firmware handoff
-Subsystem: ISO integrity and boot | Failure severity: Critical | Test environment: E2 QEMU live | Result status: NOT TESTED
+Subsystem: ISO integrity and boot | Failure severity: Critical | Test environment: E2 QEMU live | Result status: PASS (CI run 46488116477, 2026-11-30, commit 6988b14)
 
 - Preconditions: OVMF firmware and a writable `OVMF_VARS` copy available.
 - Automated procedure: `scripts/qemu-boot-gate.sh --mode firmware` with a 60 second
@@ -231,7 +235,7 @@ Subsystem: ISO integrity and boot | Failure severity: Critical | Test environmen
   rendering or a successful kernel boot.
 
 ### ISO-04 Headless live boot to graphical target
-Subsystem: ISO integrity and boot | Failure severity: Critical | Test environment: E2 QEMU live | Result status: NOT TESTED
+Subsystem: ISO integrity and boot | Failure severity: Critical | Test environment: E2 QEMU live | Result status: PASS (CI run 46488116477, 2026-11-30, commit 6988b14)
 
 - Preconditions: same as ISO-03; serial console captured to a file.
 - Automated procedure: `scripts/qemu-boot-gate.sh --mode live` with a 90 second stage
