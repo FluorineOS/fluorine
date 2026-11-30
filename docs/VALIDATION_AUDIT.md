@@ -428,12 +428,14 @@ record of the state they describe.
 | Unsigned release sidecar under MSYS | **Closed** | `release-verify.sh` writes one canonical two-space form instead of depending on `sha256sum` output. |
 | `validation.yml` never ran | **Closed (new finding)** | GitHub rejected the workflow because workflow-level `env` used the `runner` context; every run failed in 0 s with no jobs. The log path now uses `github.workspace`, and the upload path stays inside the workspace. |
 | A build could publish a stale ISO | **Closed (new finding)** | `auto/build` now fails unless exactly one ISO exists, is non-empty, and is newer than the build start. |
+| No ISO had been built from the current tree | **Closed** | Workflow dispatch run 46488116477 (commit `6988b14`) built `FluorineOS-0.4.0-amd64.iso`, 1,763,031,040 bytes, and verified its sidecar inside CI. The image contains desktop 0.17.0 and artwork 0.8.1. |
+| No boot gate had run for the current inputs | **Closed** | The same run passed the OVMF firmware handoff (ISO-03) and the headless live boot to `graphical.target` (ISO-04); both steps reported `BOOT-GATE PASS`. |
 
 Remaining, unchanged by the fixes:
 
 - VA-05 (software rendering on every live boot) and VA-08 (`opencode.json` permission
   breadth) are still maintainer decisions.
-- No build, boot, install, or hardware run has been executed. Section 8 remains the gate.
+- No installation, interactive live session, or hardware run has been executed. The build and both automated boot gates ran on 2026-11-30 (run 46488116477); the rest of section 8 remains the gate.
 - The published image and README still describe 0.2.0; a 0.4.0 image does not exist yet.
 - `VERSION` 0.4.0 and the newest tag `v0.2.0` still differ, which is expected until the
   next release is tagged but blocks a version-consistency claim today.
