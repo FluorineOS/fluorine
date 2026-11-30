@@ -1,4 +1,6 @@
 *.sh text eol=lf
+*.md text eol=lf
+.gitattributes text eol=lf
 auto/* text eol=lf
 *.hook.chroot text eol=lf
 
@@ -8,6 +10,7 @@ auto/* text eol=lf
 # to resolve a package name, or the installer reads a corrupt value.
 config/includes.chroot/** text eol=lf
 config/package-lists/** text eol=lf
+config/archives/** text eol=lf
 config/hooks/** text eol=lf
 config/bootloaders/** text eol=lf
 tests/** text eol=lf
