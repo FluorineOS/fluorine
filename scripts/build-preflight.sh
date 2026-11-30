@@ -61,15 +61,31 @@ printf 'FluorineOS build preflight\n\n'
 
 # A build under a Windows mount loses permission bits and hard links, and
 # mksquashfs metadata depends on them. The repository may be *edited* there;
-# it must not be built there.
+# it must not be built there. WSL uses /mnt/c; an MSYS/Git Bash tree reports
+# paths like /c/Users/..., which is the same problem and must be rejected too.
 case "${REPO}" in
-    /mnt/*)
+    /mnt/* | /[A-Za-z]/*)
         bad "build tree is on a Windows mount (${REPO}); copy it to a native Linux filesystem first"
         ;;
     *)
         ok "build tree is on a native filesystem"
         ;;
 esac
+
+# The path check cannot see a network or removable mount. Those filesystems
+# cannot represent the ownership, modes, and device numbers mksquashfs records,
+# so a build there produces an image with wrong metadata even on a Linux path.
+fs_type=$(df -PT "${REPO}" 2>/dev/null | awk 'NR == 2 { print $2 }' || true)
+if [ -n "${fs_type}" ]; then
+    case "${fs_type}" in
+        ntfs | ntfs3 | vfat | msdos | exfat | fuseblk | cifs | smbfs | 9p | drvfs)
+            bad "build filesystem type ${fs_type} cannot carry Linux metadata; copy the tree to a native filesystem first"
+            ;;
+        *)
+            ok "build filesystem type is ${fs_type}"
+            ;;
+    esac
+fi
 
 # The tools lb itself invokes, named with the Debian package that provides them
 # so a failure is actionable. debootstrap is a hard dependency of live-build but
@@ -85,7 +101,8 @@ for entry in \
     "mkfs.vfat:dosfstools" \
     "grub-mkstandalone:grub-efi-amd64-bin" \
     "git:git" \
-    "dpkg-query:dpkg"; do
+    "dpkg-query:dpkg" \
+    "dpkg-deb:dpkg"; do
     tool=${entry%%:*}
     package=${entry##*:}
     if ! command -v "${tool}" >/dev/null 2>&1; then
@@ -148,6 +165,50 @@ else
     bad "staged packages missing:${missing_staged}"
 fi
 
+# Presence is not validity. A truncated or wrong-architecture .deb, or two
+# builds of one package, is invisible until dpkg fails deep inside the chroot.
+# Read the control fields of every staged package instead.
+if command -v dpkg-deb >/dev/null 2>&1; then
+    invalid_debs=""
+    seen_packages=""
+    conflicting_debs=""
+    for deb in "${REPO}/config/packages.chroot"/*.deb; do
+        [ -f "${deb}" ] || continue
+        name=$(basename -- "${deb}")
+        package=$(dpkg-deb -f "${deb}" Package 2>/dev/null || true)
+        package_version=$(dpkg-deb -f "${deb}" Version 2>/dev/null || true)
+        architecture=$(dpkg-deb -f "${deb}" Architecture 2>/dev/null || true)
+
+        if [ -z "${package}" ] || [ -z "${package_version}" ]; then
+            invalid_debs="${invalid_debs} ${name}(unreadable control fields)"
+            continue
+        fi
+        case "${architecture}" in
+            all | amd64) ;;
+            *)
+                invalid_debs="${invalid_debs} ${name}(Architecture: ${architecture:-none})"
+                continue
+                ;;
+        esac
+
+        # One package name must resolve to exactly one version. A stale second
+        # .deb makes the pool ambiguous and the installed version a matter of
+        # file order.
+        previous=$(printf '%s\n' "${seen_packages}" | awk -F'=' -v p="${package}" '$1 == p { print $2; exit }')
+        if [ -n "${previous}" ] && [ "${previous}" != "${package_version}" ]; then
+            conflicting_debs="${conflicting_debs} ${package}(${previous}, ${package_version})"
+        fi
+        seen_packages="${seen_packages}${package}=${package_version}"$'\n'
+    done
+
+    problems="${invalid_debs}${conflicting_debs}"
+    if [ -z "${problems}" ]; then
+        ok "every staged package has readable control fields and one version"
+    else
+        bad "invalid or conflicting staged packages:${problems}"
+    fi
+fi
+
 # A missing pin means Hyprland resolves from trixie and the build fails late,
 # after the bootstrap.
 if [ -f "${REPO}/config/archives/backports.pref.chroot" ] &&
@@ -161,11 +222,19 @@ fi
 # repository problem. The static suite checks this too; repeating it here means a
 # preflight run on a copied tree catches it without running the suite first.
 if command -v grep >/dev/null 2>&1; then
-    crlf=$(grep -rlIU $'\r' "${REPO}/auto" "${REPO}/config" 2>/dev/null | head -n 3 || true)
+    # Check one file at a time. Recursive grep on the MSYS build of grep
+    # reports LF-only files as matches, which would fail preflight on the
+    # Windows checkout for files that are actually LF.
+    crlf=""
+    while IFS= read -r file; do
+        if LC_ALL=C grep -qUI $'\r' "${file}" 2>/dev/null; then
+            crlf="${crlf} ${file}"
+        fi
+    done < <(find "${REPO}/auto" "${REPO}/config" -type f 2>/dev/null | LC_ALL=C sort)
     if [ -z "${crlf}" ]; then
         ok "no CRLF line endings in the build inputs"
     else
-        bad "CRLF line endings in: ${crlf//$'\n'/ }"
+        bad "CRLF line endings in:${crlf}"
     fi
 fi
 
@@ -189,7 +258,7 @@ fi
 avail_kib=$(df -Pk "${REPO}" 2>/dev/null | awk 'NR == 2 { print $4 }' || true)
 if [ -n "${avail_kib}" ]; then
     avail_gib=$((avail_kib / 1024 / 1024))
-    if [ "${avail_kib}" -lt 6291456 ]; then
+    if [ "${avail_kib}" -lt 8388608 ]; then
         bad "only ${avail_gib} GiB free on the build filesystem; a build needs about 8 GiB"
     elif [ "${avail_kib}" -lt 12582912 ]; then
         warn "${avail_gib} GiB free; a build needs about 8 GiB and leaves little room"
