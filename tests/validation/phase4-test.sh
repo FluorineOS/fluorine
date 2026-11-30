@@ -436,14 +436,22 @@ test_snapper() {
     contains snapper-create-logged "${root}/var/log/fluorineos-install/snapper.log" \
         'created and verified the Snapper root configuration'
 
+    # The subvolume-boundary check must use Btrfs subvolume IDs. Every
+    # subvolume of one filesystem reports the same st_dev, so the old check
+    # warned about a correctly mounted @snapshots.
+    contains snapper-subvolume-id-check "${SNAPPER}" 'btrfs subvolume show'
+    not_contains snapper-no-stdev-comparison "${SNAPPER}" 'stat -c %d'
+
     # Idempotence: a second run verifies and leaves the file byte-identical.
     local before_sum="" after_sum=""
-    before_sum=$(sha256sum "${root}/etc/snapper/configs/root" | awk '{print $1}')
+    # A missing fixture must fail the assertion, not abort the whole suite
+    # under errexit before the summary is printed.
+    before_sum=$(sha256sum "${root}/etc/snapper/configs/root" 2>/dev/null | awk '{print $1}' || true)
     expect_status 0 snapper-idempotent \
         env PATH="${bin}:${PATH}" FAKE_SNAPPER_ROOT="${root}" \
         bash "${SNAPPER}" --root "${root}" --root-fstype btrfs
-    after_sum=$(sha256sum "${root}/etc/snapper/configs/root" | awk '{print $1}')
-    if [ "${before_sum}" = "${after_sum}" ]; then
+    after_sum=$(sha256sum "${root}/etc/snapper/configs/root" 2>/dev/null | awk '{print $1}' || true)
+    if [ -n "${before_sum}" ] && [ "${before_sum}" = "${after_sum}" ]; then
         ok snapper-idempotent-unchanged
     else
         bad snapper-idempotent-unchanged

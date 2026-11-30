@@ -47,7 +47,8 @@ instead of pretending they passed.
 | `security-test.sh` | firewall defaults, privilege surfaces, secret handling, hardening decisions |
 | `performance-test.sh` | boot path, timers, CUPS activation, documented measurements |
 | `hardware-test.sh` | firmware and driver package coverage, microcode, power management |
-| `phase2-test.sh`, `phase3-test.sh`, `phase4-test.sh` | platform, installer, and end-to-end configuration contracts from earlier phases |
+| `live-boot-config-test.sh` | Live boot matrix consistency: boot menu entries and default, live boot parameters, live package set, tty1 session chain, greetd skip, hardware and desktop manifests, scoped sudo rule, installer entry and cleanup, evidence collector safety, and the matrix's categories, columns, IDs, and severities |
+| `phase2-test.sh`, `phase3-test.sh`, `phase4-test.sh` | launcher, manifest, disk-boundary, boot-gate, and installer configuration contracts |
 | `fluorine-desktop/tests/run-tests.sh` | behavioural tests of the `flr-*` utilities against stub tools |
 
 ## Prerequisites

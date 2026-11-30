@@ -112,7 +112,7 @@ check_flag() {
 check_flag "--distribution trixie" "distribution"
 check_flag "--parent-distribution trixie" "parent"
 check_flag "--architectures amd64" "arch"
-check_flag '--archive-areas "main contrib non-free non-free-firmware"' "areas"
+check_flag '--archive-areas "main contrib non-free-firmware"' "areas"
 check_flag '--bootloaders "grub-efi"' "bootloader"
 
 if [ -n "${lb_flags}" ]; then
@@ -128,7 +128,7 @@ else
     ok "auto/config and bootloader.conf agree that the boot chain is unsigned"
 fi
 
-if grep -qF -- "--image-name \"FluorineOS-\${version}-amd64\"" "${CONFIG}" &&
+if grep -qF -- "--image-name \"FluorineOS-\${version}\"" "${CONFIG}" &&
     grep -qF -- "--iso-volume \"\${volume}\"" "${CONFIG}"; then
     ok "ISO name, volume label, and application id derive from the version"
 else
@@ -449,11 +449,57 @@ else
     bad "the provenance script is missing or incomplete"
 fi
 
+# A tag build passes the tag version in FLUORINE_VERSION. Provenance must record
+# that value, or the release notes name a version the image was not built from.
+if grep -q 'FLUORINE_VERSION' "${REPO}/scripts/build-info.sh"; then
+    ok "the provenance script prefers FLUORINE_VERSION over VERSION"
+else
+    bad "the provenance script ignores FLUORINE_VERSION, so tag builds record the wrong version"
+fi
+
+# live-build state and every path in these scripts are relative to the repo
+# root, so each entry point must move there before doing anything.
+cwd_missing=""
+for entry in auto/config auto/build auto/clean; do
+    if ! grep -q 'REPO_ROOT' "${REPO}/${entry}" || ! grep -q 'cd --' "${REPO}/${entry}"; then
+        cwd_missing="${cwd_missing} ${entry}"
+    fi
+done
+if [ -z "${cwd_missing}" ]; then
+    ok "the live-build entry points work from any working directory"
+else
+    bad "entry points depend on the caller's working directory:${cwd_missing}"
+fi
+
 if [ -x "${REPO}/scripts/build-preflight.sh" ] &&
     grep -q 'missing build tools' "${REPO}/scripts/build-preflight.sh"; then
     ok "the build preflight checks host dependencies"
 else
     bad "the build preflight is missing or does not check tools"
+fi
+
+# Preflight must reject MSYS-style Windows paths, enforce the documented space
+# floor, and validate staged packages rather than only counting them.
+preflight_gaps=""
+grep -q '/\[A-Za-z\]/\*' "${REPO}/scripts/build-preflight.sh" ||
+    preflight_gaps="${preflight_gaps} windows-path"
+grep -q '8388608' "${REPO}/scripts/build-preflight.sh" ||
+    preflight_gaps="${preflight_gaps} disk-floor"
+grep -q 'dpkg-deb -f' "${REPO}/scripts/build-preflight.sh" ||
+    preflight_gaps="${preflight_gaps} staged-validation"
+grep -q 'df -PT' "${REPO}/scripts/build-preflight.sh" ||
+    preflight_gaps="${preflight_gaps} filesystem-type"
+if [ -z "${preflight_gaps}" ]; then
+    ok "the build preflight rejects Windows paths and invalid staged packages"
+else
+    bad "the build preflight does not check:${preflight_gaps}"
+fi
+
+# An ambiguous ISO glob could publish a stale artifact from an earlier run.
+if grep -q 'Expected exactly one built ISO' "${REPO}/.github/workflows/build-iso.yml"; then
+    ok "the release workflow requires exactly one built ISO"
+else
+    bad "the release workflow picks the first matching ISO instead of requiring one"
 fi
 
 if grep -q 'scripts/build-preflight.sh' "${REPO}/.github/workflows/build-iso.yml" &&
@@ -472,11 +518,19 @@ fi
 
 # Reproducibility: a Windows checkout must not turn a config into CRLF, because
 # the shebang stops resolving and the service fails at boot.
-crlf=$(grep -rlUI $'\r' "${REPO}/config" "${REPO}/auto" 2>/dev/null | head -n 5 || true)
+# Check one file at a time. Recursive grep on this MSYS build of grep
+# reports LF-only files as matches, so the recursive form produced a false
+# failure on the Windows checkout while a per-file check is accurate.
+crlf=""
+while IFS= read -r file; do
+    if LC_ALL=C grep -qUI $'\r' "${file}" 2>/dev/null; then
+        crlf="${crlf} ${file}"
+    fi
+done < <(find "${REPO}/config" "${REPO}/auto" -type f 2>/dev/null | LC_ALL=C sort)
 if [ -z "${crlf}" ]; then
     ok "no CRLF line endings in the build inputs"
 else
-    bad "CRLF line endings: $(printf '%s' "${crlf}" | tr '\n' ' ')"
+    bad "CRLF line endings:${crlf}"
 fi
 
 printf '\nSummary: %d passed, %d failed\n' "${PASS}" "${FAIL}"

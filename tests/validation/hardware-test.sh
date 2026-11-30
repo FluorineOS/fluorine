@@ -198,6 +198,65 @@ else
     ok "no arm64-only firmware in the amd64 list"
 fi
 
+# The compatibility matrix must use the five evidence classes, carry the
+# required columns, and never mark a row Verified without naming the QEMU
+# evidence that produced the result.
+MATRIX="${REPO}/docs/HARDWARE_COMPATIBILITY.md"
+if [ -r "${MATRIX}" ]; then
+    ok "docs/HARDWARE_COMPATIBILITY.md exists"
+else
+    bad "docs/HARDWARE_COMPATIBILITY.md is missing"
+fi
+
+for heading in \
+    "## 1. Verified working" \
+    "## 2. Expected to work but untested" \
+    "## 3. Partially supported" \
+    "## 4. Unsupported" \
+    "## 5. Unknown"; do
+    if grep -qF -- "${heading}" "${MATRIX}" 2>/dev/null; then
+        ok "compatibility matrix has class: ${heading#\#\# }"
+    else
+        bad "compatibility matrix is missing class: ${heading}"
+    fi
+done
+
+matrix_header=$(grep -m1 '^| Hardware category' "${MATRIX}" 2>/dev/null)
+for column in \
+    "Expected support" \
+    "Required drivers/firmware" \
+    "Known limitations" \
+    "Current evidence" \
+    "Test status" \
+    "Recommended test hardware"; do
+    case "${matrix_header}" in
+        *"${column}"*) ok "compatibility matrix has column: ${column}" ;;
+        *) bad "compatibility matrix is missing column: ${column}" ;;
+    esac
+done
+
+unqualified=$(grep -E '^\|.*\| Verified' "${MATRIX}" 2>/dev/null | grep -v 'QEMU' || true)
+if [ -z "${unqualified}" ]; then
+    ok "every Verified row names QEMU evidence"
+else
+    bad "Verified row lacks QEMU evidence: $(printf '%s' "${unqualified}" | head -n 1)"
+fi
+
+if grep -qF 'No ISO was built' "${MATRIX}" 2>/dev/null; then
+    ok "compatibility matrix states that no image was built for this pass"
+else
+    bad "compatibility matrix does not state the build status of this pass"
+fi
+
+# The proprietary NVIDIA driver is in Debian non-free, which the image does
+# not enable. The manual instructions must say so before telling the user to
+# install it.
+if grep -qF 'ships that package in the non-free' "${DOC}" 2>/dev/null; then
+    ok "NVIDIA instructions state the non-free requirement"
+else
+    bad "NVIDIA instructions omit the non-free requirement"
+fi
+
 printf '\nSummary: %d passed, %d failed\n' "${PASS}" "${FAIL}"
 
 if [ "${FAIL}" -ne 0 ]; then

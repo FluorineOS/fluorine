@@ -197,6 +197,10 @@ main() {
     local manifest_case="${TMP}/manifest-case.sh"
     local evidence_a="${TMP}/manifest-a"
     local evidence_live="${TMP}/evidence-live"
+    local evidence_install="${TMP}/evidence-install"
+    local install_disk="${TMP}/evidence-install/disk.qcow2"
+    local fake_code="${TMP}/OVMF_CODE.fd"
+    local fake_vars="${TMP}/OVMF_VARS.fd"
     local manifest_a=""
     local manifest_b=""
     local manifest_b_out=""
@@ -271,6 +275,8 @@ EOF
 
     printf 'synthetic iso fixture for phase 2 tests\n' > "${iso}"
     sha256sum "${iso}" > "${iso}.sha256"
+    printf 'fake OVMF code\n' > "${fake_code}"
+    printf 'fake OVMF variables\n' > "${fake_vars}"
 
     make_root "${root}"
     mkdir -p "${root_mismatch}" "${root_missing_issue}" "${root_missing_branding}"
@@ -544,8 +550,34 @@ printf '%s\n' "$*" >> "${QEMU_LOG:?}"
 exit 0
 EOF
     chmod +x "${fakeqemu}/qemu-system-x86_64"
+    cat > "${fakeqemu}/qemu-img" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-}" in
+    --version)
+        printf 'qemu-img 10.0.13 (fake phase 2 wrapper)\n'
+        ;;
+    create)
+        # qemu-img create -f qcow2 PATH SIZE
+        : > "${4:?}"
+        ;;
+    info)
+        printf 'image: %s\n' "${3:-disk}"
+        printf 'file format: qcow2\n'
+        printf 'virtual size: 64 MiB (67108864 bytes)\n'
+        ;;
+    *)
+        printf 'unexpected qemu-img invocation: %s\n' "$*" >&2
+        exit 1
+        ;;
+esac
+EOF
+    chmod +x "${fakeqemu}/qemu-img"
 
     expect_ok launcher-live-dry-run-no-manifest \
+        env PATH="${fakeqemu}:${PATH}" \
+        FLUORINEOS_OVMF_CODE="${fake_code}" FLUORINEOS_OVMF_VARS="${fake_vars}" \
         bash "${LIVE}" --iso "${iso}" --sha256-file "${iso}.sha256" \
         --evidence-dir "${TMP}/evidence-dry" --dry-run
     if [ ! -e "${TMP}/evidence-dry/manifest.json" ]; then
@@ -555,6 +587,8 @@ EOF
     fi
 
     expect_ok launcher-install-dry-run-no-manifest \
+        env PATH="${fakeqemu}:${PATH}" \
+        FLUORINEOS_OVMF_CODE="${fake_code}" FLUORINEOS_OVMF_VARS="${fake_vars}" \
         bash "${INSTALL}" --iso "${iso}" --sha256-file "${iso}.sha256" \
         --evidence-dir "${TMP}/evidence-install-dry" --disk disk.qcow2 --dry-run
     if [ ! -e "${TMP}/evidence-install-dry/manifest.json" ]; then
@@ -565,6 +599,7 @@ EOF
 
     expect_ok launcher-live-manifest \
         env QEMU_LOG="${qemu_log}" PATH="${fakeqemu}:${PATH}" \
+        FLUORINEOS_OVMF_CODE="${fake_code}" FLUORINEOS_OVMF_VARS="${fake_vars}" \
         bash "${LIVE}" --iso "${iso}" --sha256-file "${iso}.sha256" \
         --evidence-dir "${evidence_live}" --serial-socket "${TMP}/phase2.sock"
     manifest_live="${evidence_live}/manifest.json"
@@ -581,7 +616,27 @@ EOF
         '.stages.preflight == "PASS" and .stages.qemu == "PASS" and .stages.version == "PENDING"'
     jq_true launcher-manifest-finalized "${manifest_live}" \
         '.status == "completed" and .exit_code == 0'
+    jq_true launcher-manifest-test-class "${manifest_live}" \
+        '.artifact_class == "test" and .release_eligible == false'
     contains launcher-manifest-options "${manifest_live}" --iso
+    if [ -f "${evidence_live}/TEST-ARTIFACT.txt" ] &&
+        grep -q 'not a release output' "${evidence_live}/TEST-ARTIFACT.txt"; then
+        ok launcher-test-artifact-marker
+    else
+        bad launcher-test-artifact-marker
+    fi
+    if [ -f "${evidence_live}/qemu.log" ]; then
+        ok launcher-qemu-log
+    else
+        bad launcher-qemu-log
+    fi
+    if [ -f "${evidence_live}/qemu-command.txt" ] &&
+        grep -q -- '-no-user-config' "${evidence_live}/qemu-command.txt" &&
+        grep -q -- '-name fluorineos-live' "${evidence_live}/qemu-command.txt"; then
+        ok launcher-common-machine-args
+    else
+        bad launcher-common-machine-args
+    fi
     contains launcher-artifact-source "${evidence_live}/artifact.txt" 'iso_source=explicit'
     if [ -f "${qemu_log}" ] && grep -q -- '-cdrom' "${qemu_log}"; then
         ok launcher-called-fake-qemu
@@ -593,6 +648,69 @@ EOF
     else
         bad launcher-created-no-disk
     fi
+
+    # A full fake installer run proves disk creation, the evidence marker, and
+    # the fact that the only writable drive is the validated QCOW2 path.
+    expect_ok launcher-install-fake-run \
+        env QEMU_LOG="${qemu_log}" PATH="${fakeqemu}:${PATH}" \
+        FLUORINEOS_OVMF_CODE="${fake_code}" FLUORINEOS_OVMF_VARS="${fake_vars}" \
+        bash "${INSTALL}" --iso "${iso}" --sha256-file "${iso}.sha256" \
+        --evidence-dir "${evidence_install}" --disk disk.qcow2 --disk-size 64M \
+        --memory 2048 --cpus 2
+    if [ -f "${install_disk}" ]; then
+        ok launcher-install-disk-created
+    else
+        bad launcher-install-disk-created
+    fi
+    if [ -f "${evidence_install}/disk-info.txt" ] &&
+        grep -q 'file format: qcow2' "${evidence_install}/disk-info.txt"; then
+        ok launcher-install-disk-info
+    else
+        bad launcher-install-disk-info
+    fi
+    jq_true launcher-install-manifest "${evidence_install}/manifest.json" \
+        '.artifact_class == "test" and .release_eligible == false and .disk.size == "64M" and .stages.preflight == "PASS" and .stages.qemu == "PASS"'
+    if [ -f "${evidence_install}/qemu-command.txt" ] &&
+        grep -Eq -- '-drive file=[^ ]*disk\.qcow2' "${evidence_install}/qemu-command.txt" &&
+        grep -q -- 'format=qcow2' "${evidence_install}/qemu-command.txt" &&
+        grep -q -- 'if=virtio' "${evidence_install}/qemu-command.txt" &&
+        ! grep -q -- '/dev/' "${evidence_install}/qemu-command.txt"; then
+        ok launcher-install-only-validated-disk
+    else
+        bad launcher-install-only-validated-disk
+    fi
+
+    # Host-disk and boundary refusals happen before QEMU or disk creation.
+    expect_status 1 launcher-refuse-device-disk \
+        env PATH="${fakeqemu}:${PATH}" \
+        bash "${INSTALL}" --iso "${iso}" --sha256-file "${iso}.sha256" \
+        --evidence-dir "${TMP}/evidence-refuse-device" --disk /dev/sda --dry-run
+    contains launcher-refuse-device-message \
+        "${TMP}/launcher-refuse-device-disk.out" 'refusing block or device path'
+    expect_status 1 launcher-refuse-outside-disk \
+        env PATH="${fakeqemu}:${PATH}" \
+        bash "${INSTALL}" --iso "${iso}" --sha256-file "${iso}.sha256" \
+        --evidence-dir "${TMP}/evidence-refuse-outside" --disk ../../outside.qcow2 --dry-run
+    contains launcher-refuse-outside-message \
+        "${TMP}/launcher-refuse-outside-disk.out" 'disk image must be inside the evidence directory'
+    expect_status 1 launcher-refuse-bad-memory \
+        bash "${LIVE}" --iso "${iso}" --sha256-file "${iso}.sha256" \
+        --evidence-dir "${TMP}/evidence-bad-memory" --memory 0 --dry-run
+    expect_status 1 launcher-refuse-bad-cpus \
+        bash "${LIVE}" --iso "${iso}" --sha256-file "${iso}.sha256" \
+        --evidence-dir "${TMP}/evidence-bad-cpus" --cpus two --dry-run
+    expect_status 1 launcher-refuse-bad-disk-size \
+        bash "${INSTALL}" --iso "${iso}" --sha256-file "${iso}.sha256" \
+        --evidence-dir "${TMP}/evidence-bad-size" --disk-size 25 --dry-run
+
+    mkdir -p "${TMP}/evidence-existing"
+    printf 'fake qcow2\n' > "${TMP}/evidence-existing/disk.qcow2"
+    expect_status 1 launcher-refuse-existing-disk \
+        env PATH="${fakeqemu}:${PATH}" \
+        bash "${INSTALL}" --iso "${iso}" --sha256-file "${iso}.sha256" \
+        --evidence-dir "${TMP}/evidence-existing" --disk disk.qcow2 --dry-run
+    contains launcher-refuse-existing-message \
+        "${TMP}/launcher-refuse-existing-disk.out" 'disk already exists'
 
     # Result ledger.
     expect_ok ledger-pass \
