@@ -282,4 +282,6 @@ live session by accident, and it only ever removes literal installer paths.
 
 Static and fixture checks live in `tests/validation/phase4-test.sh`. Runtime
 cases are in `TEST_PLAN.md`; none of them has been executed against this
-configuration.
+configuration. `docs/INSTALLER_VALIDATION.md` records the issue-by-issue
+verification, the installer runtime matrix (`INS-01` through `INS-35`), and the
+open P0/P1 items.
