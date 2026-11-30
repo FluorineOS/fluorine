@@ -44,7 +44,7 @@ If a problem is missing here, report it with the template in
 | IPU6 webcams unsupported | Design limit | The `intel-ipu6` stack is not in the image | [HARDWARE](HARDWARE.md) |
 | No AppArmor profiles | Design limit | Mandatory access control is not enabled | [SECURITY](SECURITY.md) |
 | No firmware update tool | Design limit | `fwupd` is not installed; firmware updates are the vendor's procedure | [HARDWARE](HARDWARE.md) |
-| Hardware compatibility unverified | Unvalidated | The image ships the Debian hardware stack; no machine has been tested for this configuration | [HARDWARE](HARDWARE.md) |
+| Hardware compatibility unverified | Unvalidated | The image ships the Debian hardware stack; no machine has been tested for this configuration, and only QEMU results exist | [HARDWARE](HARDWARE.md), [compatibility matrix](HARDWARE_COMPATIBILITY.md) |
 
 ## Updates and recovery
 

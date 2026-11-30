@@ -51,7 +51,9 @@ anyone starts a build. It is read-only and exits non-zero on a failed check.
 ## Environment requirements
 
 - A native Linux filesystem. Building on a Windows mount loses mode bits and
-  makes `mksquashfs` metadata wrong, so the build preflight refuses `/mnt/*`.
+  makes `mksquashfs` metadata wrong, so the build preflight refuses both WSL
+  mounts (`/mnt/*`) and MSYS paths (`/c/*`), and rejects filesystem types that
+  cannot carry Linux metadata (NTFS, FAT, exFAT, CIFS/SMB, 9p).
 - Root, through `sudo`, for `auto/config` and `auto/build` only.
 - About 8 GiB free: an unpacked trixie root, a chroot, and the ISO.
 - Network access to `deb.debian.org` (trixie and trixie-backports) and to
@@ -90,8 +92,9 @@ report are in `docs/RELEASE_ARTIFACTS.md`.
 | EFI boot entry | `FluorineOS` |
 
 The workflow normalises the live-build output name instead of assuming it, and
-fails if no image matching `FluorineOS-*-amd64*.iso` exists. The final name is
-asserted by re-reading the file before it is attached.
+fails unless exactly one image matching `FluorineOS-*-amd64*.iso` exists and is
+non-empty, so a stale artifact from an earlier run cannot be published. The
+final name is asserted by re-reading the file before it is attached.
 
 ## Provenance
 
@@ -163,6 +166,9 @@ sha256sum FluorineOS-<version>-amd64.iso
 bash scripts/qemu-boot-gate.sh --mode firmware --iso <iso> --evidence-dir <dir> --accel kvm
 bash scripts/qemu-boot-gate.sh --mode live --iso <iso> --evidence-dir <dir> --accel kvm
 ```
+
+Interactive live and installer runs, disposable disk handling, snapshots, and
+evidence layout are defined in `docs/VM_VALIDATION.md`.
 
 **Reproducibility comparison (requires two clean hosts or two clean containers):**
 

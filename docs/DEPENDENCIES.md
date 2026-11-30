@@ -20,7 +20,7 @@ time; `build-info.txt` records the versions that were actually installed.
 | `base.list.chroot` | 26 | Kernel, systemd, NetworkManager, PipeWire, firewall, console and user tools, installer runtime libraries |
 | `hardware.list.chroot` | 33 | Firmware, microcode, wireless, video decode, audio capture, storage, power, printing, accessibility |
 | `hyprland.list.chroot` | 25 | Hyprland and its session tools, portals, greeter, bar, launcher, file manager |
-| `installer.list.chroot` | 14 | Calamares, GRUB EFI, live-boot, LUKS, Btrfs, filesystem tools, os-prober |
+| `installer.list.chroot` | 15 | Calamares, GRUB EFI, live-boot, LUKS, Btrfs, filesystem tools, os-prober, squashfs-tools |
 | `fluorine.list.chroot` | 5 | The three project packages, `cryptsetup-initramfs`, and `snapper` |
 
 No package appears in more than one manifest. Some entries are also declared in

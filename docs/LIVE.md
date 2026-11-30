@@ -111,3 +111,8 @@ None of the following has been executed in this environment:
 
 The static invariants are covered by `tests/validation/live-test.sh`; the items
 above belong to LIVE-01 through LIVE-04 and CAL-04 in `TEST_PLAN.md`.
+`docs/LIVE_BOOT_VALIDATION.md` turns them into an executable boot matrix with
+per-test procedures, expected results, severity, and evidence, and
+`scripts/validation/live-boot-evidence.sh` collects the read-only evidence on a
+booted medium. `tests/validation/live-boot-config-test.sh` keeps that matrix
+and this configuration consistent.

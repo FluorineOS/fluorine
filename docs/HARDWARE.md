@@ -4,9 +4,15 @@ FluorineOS ships the Debian 13 `trixie` kernel, the Debian firmware
 packages, and the free in-kernel drivers. It does not carry a custom kernel,
 does not build drivers from source, and does not install a proprietary driver
 by default. Every package named here resolves to `trixie` or to `trixie
-non-free-firmware`; the archive areas are `main contrib non-free` and
-`non-free-firmware`, so anything described as a manual install below is one
-`apt install` away.
+non-free-firmware`; the archive areas are `main contrib non-free-firmware`,
+so anything described as a manual install below is one `apt install` away,
+except the proprietary NVIDIA driver: Debian ships that package in the non-free
+area, which this image does not enable, so it needs a source change first.
+
+`docs/HARDWARE_COMPATIBILITY.md` records what is verified, expected, partial,
+unsupported, and unknown, together with the test hardware needed to settle each
+row. It is the authoritative compatibility statement; this page describes what
+ships and why.
 
 Package versions in this document were read from the `trixie` package indexes
 on 2026-11-27.
@@ -148,7 +154,7 @@ which is not installed.
 
 | Package | Reason | How to add it |
 | --- | --- | --- |
-| `nvidia-driver` | Proprietary, out of tree, unsigned for Secure Boot | `sudo apt install linux-headers-amd64 nvidia-driver` |
+| `nvidia-driver` | Proprietary, out of tree, unsigned for Secure Boot | Add `non-free` to the Debian source, then `sudo apt install linux-headers-amd64 nvidia-driver` |
 | `nvidia-detect` | Only useful before choosing a driver | `sudo apt install nvidia-detect` from `non-free` |
 | `mesa-vulkan-drivers` | Only needed by Vulkan applications | `sudo apt install mesa-vulkan-drivers` |
 | `i965-va-driver` | Intel graphics older than Gen8 only | `sudo apt install i965-va-driver` |
@@ -163,7 +169,10 @@ which is not installed.
 
 `nouveau` needs no configuration and drives the display on Turing and newer
 cards because the GSP firmware ships in the image. The proprietary driver is a
-manual step:
+manual step, and it is not available from the archive areas the image enables.
+Add Debian's `non-free` component to the source first: edit the `Components:`
+line in `/etc/apt/sources.list.d/debian.sources`, or the component list in
+`/etc/apt/sources.list`, then run:
 
 ```sh
 sudo apt update
@@ -216,4 +225,5 @@ must be run on real machines before any compatibility claim is published.
 Record results in `TEST_PLAN.md` before publishing hardware claims. Until those
 checks exist, the accurate statement is that FluorineOS ships the Debian
 hardware stack and the integration described above, not that it supports any
-particular machine.
+particular machine. `docs/HARDWARE_COMPATIBILITY.md` holds the per-category
+matrix and the five evidence classes.

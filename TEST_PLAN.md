@@ -41,6 +41,10 @@ procedure stored alongside the release record.
   syntax, manifests, package availability, and the contracts between components. It is
   unprivileged and offline, it does not build or boot anything, and it does not replace a
   single test below. See `tests/README.md`.
+- For a live-medium boot pass, `docs/LIVE_BOOT_VALIDATION.md` expands the boot, session,
+  hardware, live-environment, and failure steps into an executable sheet with its own
+  `LBA` through `LBF` IDs. This plan remains the canonical source for the tests it
+  defines; the live sheet does not replace an installed-system or installer test.
 
 ### Shared boot gate
 
@@ -51,9 +55,12 @@ to a workflow, a launcher, or another script.
 
 The gate sources `scripts/lib/qemu-common.sh` for ISO resolution, checksum
 verification, evidence placement, OVMF discovery, acceleration selection, and
-serial logging. Every run uses the same QEMU argument builder: `q35`, explicit
+serial logging. Every run uses the same machine builder: `q35`, explicit
 `--accel auto|kvm|tcg`, 2048 MiB RAM and 2 vCPUs by default, headless
 `virtio-vga`, a read-only ISO cdrom, a serial file log, and `-no-reboot`.
+`docs/VM_VALIDATION.md` defines the full VM profile, disk boundary, snapshot
+procedure, evidence files, and failure recovery shared by the gate and both
+interactive launchers.
 
 CI invokes the gate twice from `.github/workflows/build-iso.yml`:
 
@@ -91,8 +98,9 @@ by the non-destructive test harness. Interactive `run-qemu-live.sh` and
 `run-qemu-install.sh` launchers are unchanged in behaviour; local automation
 invokes the gate directly and both use the same helper library.
 
-Each run writes `<evidence>/gate.txt`, `<evidence>/serial.log`, and
-`<evidence>/<mode>.qemu.log`. `gate.txt` records the status, exit code, timeout,
+Each run writes `<evidence>/gate.txt`, `<evidence>/serial.log`,
+`<evidence>/<mode>.qemu.log`, `<evidence>/qemu-command.txt`, and
+`<evidence>/TEST-ARTIFACT.txt`. `gate.txt` records the status, exit code, timeout,
 acceleration, firmware mode, resolved ISO and SHA-256, and the exact required and
 forbidden marker patterns. Failures print the serial and QEMU log tails. A timeout
 is always a failure and is never silently counted as a pass.
@@ -166,7 +174,7 @@ These are source and artifact facts, not test results.
 - Hyprland `0.55.x` from `trixie-backports`, pinned at priority 900 with the
   `libxkbcommon` family.
 - Calamares sequence: welcome, locale, keyboard, partition, users, summary; then the exec
-  phase with `update_db: false`, Btrfs default, LUKS2 automated partitioning.
+  phase with `update_db: false`, Btrfs default, LUKS1 automated partitioning.
 - Idle policy: dim 300 s, lock 600 s, suspend 1200 s on battery only. No DPMS-off listener
   ships.
 - Automation: `.github/workflows/build-iso.yml` invokes `scripts/qemu-boot-gate.sh`
@@ -1308,7 +1316,7 @@ Subsystem: Encryption | Failure severity: Critical | Test environment: E3 QEMU i
   completed, because it is not bootable by the shipped GRUB.
 
 ### LUKS-02 Boot unlock flow
-Subsystem: LUKS2 encryption | Failure severity: Critical | Test environment: E3 QEMU installed | Result status: NOT TESTED
+Subsystem: Encryption (LUKS1) | Failure severity: Critical | Test environment: E3 QEMU installed | Result status: NOT TESTED
 
 - Preconditions: encrypted install.
 - Test procedure: boot and enter the passphrase at the GRUB prompt; count the prompts; after
@@ -1322,7 +1330,7 @@ Subsystem: LUKS2 encryption | Failure severity: Critical | Test environment: E3 
   failure.
 
 ### LUKS-03 Wrong passphrase handling
-Subsystem: LUKS2 encryption | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
+Subsystem: Encryption (LUKS1) | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
 
 - Preconditions: encrypted install.
 - Test procedure: boot and enter a wrong passphrase three times, then the correct one.
@@ -1331,7 +1339,7 @@ Subsystem: LUKS2 encryption | Failure severity: High | Test environment: E3 QEMU
 - Pass criteria: no data corruption and no boot loop.
 
 ### LUKS-04 Initramfs and key hygiene
-Subsystem: LUKS2 encryption | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
+Subsystem: Encryption (LUKS1) | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
 
 - Preconditions: encrypted install.
 - Test procedure: inspect `lsinitramfs /boot/initrd.img-* | grep -E 'cryptsetup|crypto_keyfile'`,

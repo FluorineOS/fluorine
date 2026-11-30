@@ -20,11 +20,11 @@ the installer's own helpers against temporary directory trees.
 | --- | --- |
 | New user | [Installation](INSTALL.md), then [Default applications](DESKTOP.md) |
 | User after installation | [Maintenance, updates and recovery](MAINTENANCE.md), [Troubleshooting](TROUBLESHOOTING.md) |
-| User choosing hardware | [Hardware support](HARDWARE.md), [Known issues](KNOWN_ISSUES.md) |
+| User choosing hardware | [Hardware support](HARDWARE.md), [Compatibility matrix](HARDWARE_COMPATIBILITY.md), [Known issues](KNOWN_ISSUES.md) |
 | User concerned about data | [Security baseline](SECURITY.md), [Privacy](PRIVACY.md) |
 | Contributor | [Contributing](CONTRIBUTING.md), [Build system](BUILD.md) |
 | Installer or release engineer | [Installer contracts](INSTALLER.md), [Versioning](VERSIONING.md), [Release artifacts](RELEASE_ARTIFACTS.md) |
-| QA | [Test plan](../TEST_PLAN.md), [QA matrix](QA_MATRIX.md) |
+| QA | [Test plan](../TEST_PLAN.md), [QA matrix](QA_MATRIX.md), [VM validation](VM_VALIDATION.md), [Live boot validation](LIVE_BOOT_VALIDATION.md), [Installer validation](INSTALLER_VALIDATION.md), [Pre-validation audit](VALIDATION_AUDIT.md), [Build readiness](BUILD_READINESS.md) |
 
 ## All documents
 
@@ -38,20 +38,26 @@ the installer's own helpers against temporary directory trees.
 | [ACCESSIBILITY.md](ACCESSIBILITY.md) | Keyboard paths, contrast measurements, screen reader status, scaling, reduced motion, and untested areas |
 | [OFFLINE.md](OFFLINE.md) | What works without a network, how the installer stays offline, and how package tools fail when disconnected |
 | [LIVE.md](LIVE.md) | Live boot and autologin, installer entry points, installed-system differences, persistence, and cleanup |
+| [VM_VALIDATION.md](VM_VALIDATION.md) | QEMU validation workflow: profiles, live versus installer runs, disk boundary, snapshots, evidence, cleanup, and failure recovery |
+| [LIVE_BOOT_VALIDATION.md](LIVE_BOOT_VALIDATION.md) | Live ISO boot validation matrix: bootloader, kernel, desktop, hardware, live environment, and failure scenarios |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Diagnosis with `flr-doctor`, subsystem failures, evidence for a bug report |
 | [HARDWARE.md](HARDWARE.md) | Firmware, drivers, device classes, what is not installed, what is unverified |
+| [HARDWARE_COMPATIBILITY.md](HARDWARE_COMPATIBILITY.md) | Compatibility matrix by device class, five evidence classes, limitations, recommended test hardware |
 | [MAINTENANCE.md](MAINTENANCE.md) | File ownership, APT sources, the upgrade path, snapshots, recovery runbook |
 | [SECURITY.md](SECURITY.md) | Threat model, default services, firewall, privilege boundaries, encryption |
 | [DEPENDENCIES.md](DEPENDENCIES.md) | Package manifests, APT sources, archive signing key, staged packages, CI actions, licensing, residual supply-chain risks |
 | [PRIVACY.md](PRIVACY.md) | What is collected (nothing), what talks to the network, what is redacted |
 | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | Every known limitation in one place, with its consequence |
 | [INSTALLER.md](INSTALLER.md) | Calamares module sequence, partitioning, LUKS1, dual boot, Snapper, logging |
+| [INSTALLER_VALIDATION.md](INSTALLER_VALIDATION.md) | Installer validation report and runtime matrix: installation, EFI, Btrfs, encryption, swap, Snapper, cleanup, logs, failure recovery |
 | [BUILD.md](BUILD.md) | Build architecture, dependencies, host requirements, nondeterminism, validation |
+| [BUILD_READINESS.md](BUILD_READINESS.md) | Build readiness audit: host, dependencies, procedure, artifacts, failure points, remaining blockers |
 | [CI.md](CI.md) | The validation and build workflows |
 | [VERSIONING.md](VERSIONING.md) | Where a version comes from, what is generated, what is manual |
 | [RELEASE_ARTIFACTS.md](RELEASE_ARTIFACTS.md) | Artifact naming, checksum verification, checksum versus signature |
 | [PERFORMANCE.md](PERFORMANCE.md) | Boot path, services, memory, power policy, measurement method |
 | [QA_MATRIX.md](QA_MATRIX.md) | Generated coverage of every test in the plan |
+| [VALIDATION_AUDIT.md](VALIDATION_AUDIT.md) | Pre-validation findings, static suite results, and the release checklist |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Repository map, code standards, tests, commit format, review expectations |
 
 ## Keeping documentation true
