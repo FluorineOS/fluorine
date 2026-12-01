@@ -5,6 +5,10 @@ set -uo pipefail
 # Uses temporary fixtures and a fake QEMU wrapper that exits immediately.
 
 REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
+# The launcher records the repository VERSION file it ran against, so the
+# manifest assertions compare with this value rather than pinning a build-tree
+# label that would disagree with every version bump.
+REPO_VERSION=$(cat "${REPO}/VERSION" 2>/dev/null || true)
 LIB_COMMON="${REPO}/scripts/lib/qemu-common.sh"
 LIB_MANIFEST="${REPO}/scripts/lib/qemu-manifest.sh"
 LIB_VERSION="${REPO}/scripts/lib/version-common.sh"
@@ -611,7 +615,7 @@ EOF
     jq_true launcher-manifest-source "${manifest_live}" \
         '.artifact.iso_source == "explicit" and .launcher == "run-qemu-live.sh"'
     jq_true launcher-manifest-runtime "${manifest_live}" \
-        '.source.version_file == "0.4.0" and .environment.classification == "E2-TCG"'
+        ".source.version_file == \"${REPO_VERSION}\" and .environment.classification == \"E2-TCG\""
     jq_true launcher-manifest-stages "${manifest_live}" \
         '.stages.preflight == "PASS" and .stages.qemu == "PASS" and .stages.version == "PENDING"'
     jq_true launcher-manifest-finalized "${manifest_live}" \
