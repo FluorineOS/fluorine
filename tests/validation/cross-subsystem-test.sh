@@ -56,10 +56,13 @@ HYPR="${DESKTOP}/skel/.config/hypr/hyprland.lua"
 HYPRIDLE="${DESKTOP}/skel/.config/hypr/hypridle.conf"
 HYPRLOCK="${DESKTOP}/skel/.config/hypr/hyprlock.conf"
 WAYBAR="${DESKTOP}/skel/.config/waybar/config.jsonc"
+FUZZEL="${DESKTOP}/skel/.config/fuzzel/fuzzel.ini"
 KITTY="${DESKTOP}/skel/.config/kitty/kitty.conf"
 CONTROL="${DESKTOP}/debian/control"
 ART_CONTROL="${ARTWORK}/debian/control"
 ART_INSTALL="${ARTWORK}/debian/install"
+ART_FONT_ALIAS="${ARTWORK}/fonts/50-fluorineos-alias.conf"
+CALAMARES_STYLE="${ARTWORK}/calamares/branding/fluorineos/stylesheet.qss"
 GREETD="${REPO}/config/includes.chroot/etc/greetd/config.toml"
 GREETER="${REPO}/config/includes.chroot/usr/local/bin/fluorineos-greeter"
 PROFILE_D="${REPO}/config/includes.chroot/etc/profile.d/zzz-flr-live-session.sh"
@@ -84,6 +87,9 @@ resolvable() {
 
     case "${command}" in
         activate | ignore | "") return 0 ;;
+        swaync-client)
+            declared sway-notification-center && return 0
+            ;;
     esac
 
     if [ -x "${DESKTOP}/bin/${command}" ] || [ -f "${DESKTOP}/bin/${command}" ]; then
@@ -385,17 +391,24 @@ fi
 
 # Fonts: every theme names a family the image installs.
 if grep -q 'font_family JetBrains Mono' "${KITTY}" &&
-    grep -q 'JetBrains Mono' "${DESKTOP}/skel/.config/waybar/style.css" &&
-    declared fonts-jetbrains-mono; then
-    ok "terminal and bar fonts are installed families"
+    grep -q 'font-family: "Space Grotesk"' "${DESKTOP}/skel/.config/waybar/style.css" &&
+    grep -q '^font=Space Grotesk:' "${FUZZEL}" &&
+    grep -q 'font-family: "Space Grotesk"' "${CALAMARES_STYLE}" &&
+    grep -q '<family>Space Grotesk</family>' "${ART_FONT_ALIAS}" &&
+    grep -q '<family>Inter</family>' "${ART_FONT_ALIAS}" &&
+    declared fonts-jetbrains-mono && declared fonts-inter; then
+    ok "terminal and UI fonts resolve through installed font packages"
 else
-    bad "a theme names a font family nothing installs"
+    bad "a desktop surface names a font family nothing installs"
 fi
 
-if grep -q 'font_family = Inter' "${HYPRLOCK}" && declared fonts-inter; then
-    ok "the lock screen font is an installed family"
+if grep -q 'font_family = Space Grotesk' "${HYPRLOCK}" &&
+    grep -q '<family>Space Grotesk</family>' "${ART_FONT_ALIAS}" &&
+    grep -q '<family>Inter</family>' "${ART_FONT_ALIAS}" &&
+    declared fonts-inter; then
+    ok "the lock screen UI font resolves through the packaged alias"
 else
-    bad "the lock screen names a font family nothing installs"
+    bad "the lock screen names a UI font without its packaged alias"
 fi
 
 # Desktop entries: every Exec= in a shipped entry starts something the package
