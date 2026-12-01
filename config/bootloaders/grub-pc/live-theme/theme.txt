@@ -1,7 +1,5 @@
 desktop-color: "#000000"
-title-color: "#e2e8f0"
-title-font: "Unifont Regular 16"
-title-text: "FluorineOS"
+title-text: ""
 message-font: "Unifont Regular 16"
 terminal-font: "Unifont Regular 16"
 
