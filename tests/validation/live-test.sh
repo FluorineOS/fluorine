@@ -16,6 +16,7 @@ set -euo pipefail
 REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 INCLUDES="${REPO}/config/includes.chroot"
 THEME="${REPO}/config/bootloaders/grub-pc/live-theme/theme.txt"
+BANNER="${REPO}/config/bootloaders/grub-pc/live-theme/fluorine-banner.png"
 CLEANUP="${INCLUDES}/usr/lib/fluorineos/installer-cleanup"
 CAL="${INCLUDES}/etc/calamares"
 PASS=0
@@ -50,6 +51,15 @@ if grep -qx 'title-text: "FluorineOS"' "${THEME}" 2>/dev/null; then
     ok "the boot menu carries the FluorineOS name"
 else
     bad "the boot menu title is not branded FluorineOS"
+fi
+
+if [ -s "${BANNER}" ] &&
+    grep -qx 'desktop-color: "#000000"' "${THEME}" &&
+    grep -q 'file = "fluorine-banner.png"' "${THEME}" &&
+    ! grep -q 'desktop-image: "../splash.png"' "${THEME}"; then
+    ok "the live GRUB theme uses the FluorineOS banner on a black canvas"
+else
+    bad "the live GRUB theme is missing its banner or still uses Debian splash artwork"
 fi
 
 if grep -q 'Live Boot Menu with GRUB' "${THEME}" 2>/dev/null; then
