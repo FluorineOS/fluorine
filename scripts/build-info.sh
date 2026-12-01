@@ -52,6 +52,11 @@ commit="unknown"
 describe="unknown"
 dirty="unknown"
 
+# The release workflow runs inside a container as a different UID than the
+# checkout owner, so git refuses the tree as dubiously owned and every field
+# below falls back to "unknown". Trust this one path explicitly instead.
+git config --global --add safe.directory "${REPO}" 2>/dev/null || true
+
 if git -C "${REPO}" rev-parse --git-dir >/dev/null 2>&1; then
     commit=$(git -C "${REPO}" rev-parse HEAD 2>/dev/null || printf 'unknown')
     describe=$(git -C "${REPO}" describe --tags --always --dirty 2>/dev/null || printf 'unknown')
