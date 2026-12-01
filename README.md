@@ -7,7 +7,7 @@ Wayland compositor. The interface uses a pure AMOLED black canvas (`#000000`) wi
 reactive lime accent (`#B4F03A`) and hairline borders (`#1C2229`). Compositor configuration
 is native Hyprland 0.55 Lua, and installation is handled offline by Calamares.
 
-[Website][website] | [Release 0.2.0][releasetag] | [APT Repository][apt] | [Issues][issues] | [CI][ci]
+[Website][website] | [Release 0.3.0][releasetag] | [APT Repository][apt] | [Issues][issues] | [CI][ci]
 
 ## Download and Verify
 
@@ -16,19 +16,19 @@ releases.
 
 | Item | Value |
 | --- | --- |
-| Release version | `0.2.0` |
-| Image file | [`FluorineOS-0.2.0-amd64.iso`][iso] |
-| Checksum file | [`FluorineOS-0.2.0-amd64.iso.sha256`][sum] |
+| Release version | `0.3.0` |
+| Image file | [`FluorineOS-0.3.0-amd64.iso`][iso] |
+| Checksum file | [`FluorineOS-0.3.0-amd64.iso.sha256`][sum] |
 | Release page | [FluorineOS Releases][releases] |
-| Image size | `1390624768` bytes (1.30 GiB) |
-| SHA-256 | `9b8c045e0a5d27cfd7d148a5ca720d7e59533c6eaa9d0b51f93ae3abd7fed780` |
+| Image size | `1763039232` bytes (1.64 GiB) |
+| SHA-256 | `f6668c7f866b2ca14e86114dc0ef1c8e6b405fd63fd65460fde2ea8997ba7c` |
 
 Download both files, then verify cryptographic integrity:
 
 ```sh
-curl -LO https://github.com/FluorineOS/fluorine/releases/download/v0.2.0/FluorineOS-0.2.0-amd64.iso
-curl -LO https://github.com/FluorineOS/fluorine/releases/download/v0.2.0/FluorineOS-0.2.0-amd64.iso.sha256
-sha256sum -c FluorineOS-0.2.0-amd64.iso.sha256
+curl -LO https://github.com/FluorineOS/fluorine/releases/download/v0.3.0/FluorineOS-0.3.0-amd64.iso
+curl -LO https://github.com/FluorineOS/fluorine/releases/download/v0.3.0/FluorineOS-0.3.0-amd64.iso.sha256
+sha256sum -c FluorineOS-0.3.0-amd64.iso.sha256
 ```
 
 The command prints `OK` when the image matches the digest above.
@@ -132,7 +132,7 @@ the installed system has a signed boot chain.
 Write the verified ISO image to a USB flash drive using `dd`:
 
 ```sh
-sudo dd if=FluorineOS-0.2.0-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+sudo dd if=FluorineOS-0.3.0-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
 Replace `/dev/sdX` with the target block device node.
@@ -163,7 +163,7 @@ qemu-system-x86_64 \
   -bios /usr/share/ovmf/OVMF.fd \
   -vga virtio \
   -display gtk,gl=on \
-  -cdrom FluorineOS-0.2.0-amd64.iso
+  -cdrom FluorineOS-0.3.0-amd64.iso
 ```
 
 For software rendering fallback without KVM acceleration:
@@ -174,7 +174,7 @@ qemu-system-x86_64 \
   -smp 4 \
   -bios /usr/share/ovmf/OVMF.fd \
   -vga std \
-  -cdrom FluorineOS-0.2.0-amd64.iso
+  -cdrom FluorineOS-0.3.0-amd64.iso
 ```
 
 ## Repositories
@@ -244,9 +244,9 @@ for the full text.
 [websiterepo]: https://github.com/FluorineOS/fluorine-website
 [main]: https://github.com/FluorineOS/fluorine
 [releases]: https://github.com/FluorineOS/fluorine/releases/latest
-[releasetag]: https://github.com/FluorineOS/fluorine/releases/tag/v0.2.0
-[iso]: https://github.com/FluorineOS/fluorine/releases/download/v0.2.0/FluorineOS-0.2.0-amd64.iso
-[sum]: https://github.com/FluorineOS/fluorine/releases/download/v0.2.0/FluorineOS-0.2.0-amd64.iso.sha256
+[releasetag]: https://github.com/FluorineOS/fluorine/releases/tag/v0.3.0
+[iso]: https://github.com/FluorineOS/fluorine/releases/download/v0.3.0/FluorineOS-0.3.0-amd64.iso
+[sum]: https://github.com/FluorineOS/fluorine/releases/download/v0.3.0/FluorineOS-0.3.0-amd64.iso.sha256
 [apt]: https://fluorineos.github.io/apt-repo
 [issues]: https://github.com/FluorineOS/fluorine/issues
 [ci]: https://github.com/FluorineOS/fluorine/actions/workflows/validation.yml
