@@ -2,10 +2,8 @@
 
 `Debian 13 Trixie | Hyprland 0.55+ | x86_64`
 
-FluorineOS is a minimalist Debian 13 workstation distribution built around the Hyprland
-Wayland compositor. The interface uses a pure AMOLED black canvas (`#000000`) with a single
-reactive lime accent (`#B4F03A`) and hairline borders (`#1C2229`). Compositor configuration
-is native Hyprland 0.55 Lua, and installation is handled offline by Calamares.
+FluorineOS is a Debian 13 workstation distribution with the Hyprland 0.55 Wayland compositor
+and an offline Calamares installer.
 
 [Website][website] | [Release 0.3.0][releasetag] | [APT Repository][apt] | [Issues][issues] | [CI][ci]
 
@@ -52,9 +50,6 @@ FluorineOS builds directly on Debian 13 (`trixie`) with Hyprland pinned from the
 | Firewall | `ufw` | Default active state host firewall |
 
 ## Design Tokens
-
-The desktop environment strictly enforces the AMOLED Void design system across all toolkits
-and applications:
 
 | Token | Hex | Role |
 | --- | --- | --- |
@@ -211,8 +206,7 @@ sudo ./auto/build
 
 The image is written to the repository root as
 `FluorineOS-<version>-amd64.hybrid.iso`, with the version label from `VERSION`. Set
-`FLUORINE_VERSION` to build a different version label, and run `sudo ./auto/clean` to
-reset the tree while keeping the bootstrap cache.
+`FLUORINE_VERSION` to build a different version label.
 
 ## Documentation
 
