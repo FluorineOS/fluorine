@@ -47,10 +47,10 @@ skip() {
 
 # --- Boot menu ------------------------------------------------------------
 
-if grep -qx 'title-text: "FluorineOS"' "${THEME}" 2>/dev/null; then
-    ok "the boot menu carries the FluorineOS name"
+if grep -qx 'title-text: ""' "${THEME}" 2>/dev/null; then
+    ok "the boot menu leaves the supplied FluorineOS banner unobscured"
 else
-    bad "the boot menu title is not branded FluorineOS"
+    bad "the boot menu title will overlay the FluorineOS banner"
 fi
 
 if [ -s "${BANNER}" ] &&
