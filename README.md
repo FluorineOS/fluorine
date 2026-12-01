@@ -31,6 +31,14 @@ sha256sum -c FluorineOS-0.3.0-amd64.iso.sha256
 
 The command prints `OK` when the image matches the digest above.
 
+```text
+Debian 13 Trixie
+  -> live-build + amd64
+  -> Hyprland 0.55+ on trixie-backports
+  -> FluorineOS desktop packages
+  -> Calamares live installer
+```
+
 ## Architecture
 
 FluorineOS builds directly on Debian 13 (`trixie`) with Hyprland pinned from the official
@@ -49,6 +57,14 @@ FluorineOS builds directly on Debian 13 (`trixie`) with Hyprland pinned from the
 | Memory management | ZRAM (`zstd`) | Compressed in-memory swap device |
 | Firewall | `ufw` | Default active state host firewall |
 
+## Release Packages
+
+| Package | Version | Contents |
+| --- | --- | --- |
+| `fluorine-desktop` | `0.17.0` | Hyprland configuration and `flr-*` utilities |
+| `fluorine-artwork` | `0.8.2` | Wallpapers, icons, themes, and Calamares branding |
+| `fluorine-keyring` | `0.0.2` | Signing key and APT source definition |
+
 ## Design Tokens
 
 | Token | Hex | Role |
@@ -65,42 +81,54 @@ FluorineOS builds directly on Debian 13 (`trixie`) with Hyprland pinned from the
 
 Default shortcuts are bound in `~/.config/hypr/hyprland.lua`:
 
-| Shortcut Chord | Action |
+### Applications
+
+| Shortcut | Action |
 | --- | --- |
 | `SUPER + Return` | Launch Kitty terminal emulator |
 | `SUPER + D` | Launch Fuzzel application launcher |
 | `SUPER + E` | Launch Thunar file manager |
 | `SUPER + S` | Open the application hub (`flr-store`) |
+| `SUPER + comma` | Open the settings panel (`flr-settings`) |
+| `SUPER + M` | Open the workstation mode picker (`flr-mode`) |
+
+### Window Management
+
+| Shortcut | Action |
+| --- | --- |
 | `SUPER + Q` | Close active window |
 | `SUPER + V` | Toggle floating mode on active window |
 | `SUPER + F` | Toggle fullscreen mode on active window |
-| `SUPER + C` | Pick an entry from clipboard history |
-| `SUPER + Shift + S` | Interactive area screenshot (`flr-shot`) |
-| `SUPER + Shift + N` | Cycle the display shader off, night, mono |
-| `SUPER + W` | Open the wallpaper picker (`flr-wall`) |
-| `SUPER + /` | Display keybinding reference dialog (`flr-keys`) |
-| `SUPER + Escape` | Open the system menu (`flr-ctl`) |
-| `SUPER + comma` | Open the settings panel (`flr-settings`) |
-| `SUPER + M` | Open the workstation mode picker (`flr-mode`) |
-| `SUPER + L` | Lock workstation screen (`hyprlock`) |
 | `SUPER + Arrow keys` | Move focus in that direction |
 | `SUPER + H` / `J` / `K` / `;` | Move focus left, down, up, right |
-| `SUPER + 1..9` | Switch to workspace 1 through 9 |
-| `SUPER + 0` | Switch to workspace 10 |
-| `SUPER + Shift + 1..9` | Move active window to workspace 1 through 9 |
-| `SUPER + Tab` / `SUPER + Shift + Tab` | Cycle forward or backward through the windows on the workspace |
 | `SUPER + Shift + Arrow keys` | Swap the active window with its neighbour |
 | `SUPER + Alt + Arrow keys` | Resize the active window by 40 pixels |
 | `SUPER + P` | Toggle pseudo-tiling for the active window |
 | `SUPER + T` | Flip the dwindle split axis |
+
+### Workspaces
+
+| Shortcut | Action |
+| --- | --- |
+| `SUPER + 1..9` | Switch to workspace 1 through 9 |
+| `SUPER + 0` | Switch to workspace 10 |
+| `SUPER + Shift + 1..9` | Move active window to workspace 1 through 9 |
+| `SUPER + Tab` / `SUPER + Shift + Tab` | Cycle workspaces forward or backward |
+| `SUPER + Scroll` | Walk through existing workspaces |
+
+### Utilities
+
+| Shortcut | Action |
+| --- | --- |
+| `SUPER + C` | Pick an entry from clipboard history |
+| `SUPER + Shift + S` | Capture an interactive area (`flr-shot`) |
+| `SUPER + Shift + N` | Cycle the display shader |
+| `SUPER + W` | Open the wallpaper picker (`flr-wall`) |
+| `SUPER + /` | Display keybindings (`flr-keys`) |
+| `SUPER + Escape` | Open the system menu (`flr-ctl`) |
+| `SUPER + L` | Lock the workstation (`hyprlock`) |
 | `SUPER + N` | Open the notification centre |
-| `SUPER + Scroll` | Walk the existing workspaces |
-| `Keyboard brightness keys` | Raise or lower the keyboard backlight |
-| `SUPER + Left-drag` / `SUPER + Right-drag` | Move or resize the active window with the pointer |
 | `Print` | Capture the whole screen |
-| `Volume keys` / `Mute` | Change the default sink and show the on-screen display |
-| `Microphone mute key` | Mute or unmute the default source |
-| `Panel brightness keys` | Raise or lower the panel backlight |
 
 ## Installation
 
