@@ -255,6 +255,7 @@ The image is written to the repository root as
 | [Dependencies](docs/DEPENDENCIES.md) | Packages, APT sources, signing key, CI actions, licensing, supply-chain risks |
 | [Security policy](SECURITY.md) | How to report a vulnerability privately |
 | [Documentation index](docs/INDEX.md) | Every document in the tree |
+| [Source of truth](SOURCE_OF_TRUTH/PROJECT_CONTEXT.md) | Project context, design invariants, architecture gotchas, build status, and the visual test plan |
 | [Building](docs/BUILD.md) and [Contributing](docs/CONTRIBUTING.md) | Build architecture, dependencies, contribution workflow |
 
 ## License

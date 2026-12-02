@@ -33,6 +33,7 @@ the installer's own helpers against temporary directory trees.
 | [INSTALL.md](INSTALL.md) | Download, verify, write media, installation walkthrough, encryption and Secure Boot limits, first boot |
 | [DESKTOP.md](DESKTOP.md) | One application per role, MIME defaults, first login, deliberate omissions |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Colour, type, icon, spacing, state and window contracts for the desktop |
+| [DESKTOP_VISUAL_VALIDATION.md](DESKTOP_VISUAL_VALIDATION.md) | Booted-image evidence for the launcher, GTK3/Thunar and icon-family fixes, with remaining defects |
 | [SETTINGS.md](SETTINGS.md) | Every configuration surface, the component behind it, and what it cannot do |
 | [CUSTOMIZATION.md](CUSTOMIZATION.md) | Default, user, generated, and system files; the override layer; upgrade and merge workflow |
 | [UPGRADES.md](UPGRADES.md) | Upgrade ownership, configuration validation, compatibility boundaries, and release migration rules |
