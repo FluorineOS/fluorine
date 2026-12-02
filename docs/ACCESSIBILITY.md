@@ -61,25 +61,25 @@ Ratios are WCAG 2.1 relative luminance against the token's actual background.
 | `#f85149` error text | `#000000` | 6.26:1 | AA |
 | `#d29922` warning text | `#000000` | 8.32:1 | AAA |
 | `#3fb950` success text | `#000000` | 8.27:1 | AAA |
-| `#6e7681` muted text | `#000000` | 4.57:1 | AA (normal text, barely) |
-| `#6e7681` muted text | `#0a0d10` panel | 4.24:1 | **Fails AA for normal text** |
+| `#8b949e` muted text | `#000000` | 6.83:1 | AAA |
+| `#8b949e` muted text | `#0a0d10` panel | 6.33:1 | AA |
 
-The muted token is a fixed part of the design language, so it was not changed in this
-pass. Where it is used for small panel headings and secondary rows on elevated surfaces,
-it falls below the 4.5:1 threshold. This is recorded as a barrier with a concrete
-recommendation below rather than silently altering the palette.
+The muted token was raised from `#6E7681` (4.24:1 on carbon) to `#8B949E` in this
+pass, so metadata on the bar, panels, and application chrome now clears WCAG AA
+where it previously failed. Interactive rows that use a moss hover fill also raise
+their label to `#E2E8F0`; muted text is not placed on moss.
 
 ## Text sizes
 
 | Surface | Font | Size |
 | --- | --- | --- |
-| Waybar | Inter | 11pt |
-| Fuzzel | JetBrains Mono | 11pt |
+| Waybar | Space Grotesk | 11pt |
+| Fuzzel | Space Grotesk | 11pt |
 | kitty | JetBrains Mono | 11.0 |
-| SwayNC | Inter | 11pt |
-| Settings panel | Inter / JetBrains Mono | 10-13px |
+| SwayNC | Space Grotesk | 11pt |
+| Settings panel | Space Grotesk / JetBrains Mono | 11-15px |
 | Lock screen status | JetBrains Mono | 13-15px |
-| Lock screen clock | Inter | 132px |
+| Lock screen clock | Space Grotesk | 132px |
 | Greeter | console font | terminal default |
 
 These are user-owned files and can be raised without a rebuild. There is no system-wide
@@ -87,30 +87,26 @@ text-size control; the display scale is the session-wide lever.
 
 ## Barriers that remain
 
-1. **Muted small text on elevated surfaces fails AA.** Panel headings are 10px and row
-   subtitles 11px at 4.24:1 on `#0a0d10`. Either the muted token needs a maintainer
-   decision to lighten (for example to about `#8b949e`, which would clear 4.5:1), or
-   those labels need to move to the primary text token.
-2. **Window focus is colour-only.** The active window is distinguished by a lime border
+1. **Window focus is colour-only.** The active window is distinguished by a lime border
    against `#1c2229`; there is no width, shape, or title-bar cue. Low-vision users who
    cannot separate those colours have no alternative signal.
-3. **Waybar is not keyboard navigable and exposes no accessible objects.** Its modules
+2. **Waybar is not keyboard navigable and exposes no accessible objects.** Its modules
    answer pointer clicks only. The same actions are reachable through `flr-ctl`,
    `flr-keys`, and the settings panel, which is the mitigation, not a fix.
-4. **The compositor and layer surfaces are not exposed to Orca.** Hyprland, Waybar,
+3. **The compositor and layer surfaces are not exposed to Orca.** Hyprland, Waybar,
    Fuzzel, SwayNC, and the lock screen do not publish AT-SPI trees. Orca can read GTK and
    Qt application content; it cannot read the bar or describe window layout.
-5. **The lock screen has no screen reader and no large-text option.** `hyprlock` draws
+4. **The lock screen has no screen reader and no large-text option.** `hyprlock` draws
    text at fixed sizes (13-15px status, 132px clock); the password field and failure text
    are visible but not assistive-technology accessible.
-6. **The greeter is a terminal UI.** It is fully keyboard operable and shows password
+5. **The greeter is a terminal UI.** It is fully keyboard operable and shows password
    asterisks, but `tuigreet` offers no screen reader or magnification support.
-7. **No high-contrast theme and no magnifier.** The palette is fixed; there is no
+6. **No high-contrast theme and no magnifier.** The palette is fixed; there is no
    high-contrast variant, and no screen magnifier is installed.
-8. **No on-screen keyboard or switch-access tool** ships with the image.
-9. **Reduced motion is partial.** It stops compositor animations; Waybar and SwayNC keep
+7. **No on-screen keyboard or switch-access tool** ships with the image.
+8. **Reduced motion is partial.** It stops compositor animations; Waybar and SwayNC keep
    their 120ms CSS transitions, and GTK applications keep toolkit animations.
-10. **Mixed-DPI scaling is uniform in the panel.** Settings applies one scale to every
+9. **Mixed-DPI scaling is uniform in the panel.** Settings applies one scale to every
     output; per-monitor scale is a `wdisplays` task and is not persisted automatically.
 
 ## Keyboard-only paths

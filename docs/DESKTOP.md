@@ -24,7 +24,7 @@ system summary in `flr-settings`, so neither duplicates a GUI the other replaces
 | Screenshot | `flr-shot` | `grim`, `slurp`, `wl-clipboard` | native | Region and full-screen capture, file plus clipboard, bound to Print and SUPER+SHIFT+S |
 | Calculator | Galculator | `galculator` | native (GTK3) | |
 | System monitor | `btop` | `btop` | terminal | The graphical summary lives in `flr-settings` |
-| Settings | `flr-settings` | `fluorine-desktop` | native (GTK4) | Nine sections; every control delegates to the matching `flr-*` command |
+| Settings | `flr-settings` | `fluorine-desktop` | native (GTK4) | Ten sections; every control delegates to the matching `flr-*` command |
 | Bluetooth | Blueman | `blueman` | native (GTK3) | Waybar's Bluetooth module opens `flr-bt` |
 | Network | `nmtui` via `flr-tui` | `network-manager` | terminal | Waybar's network module opens it; no separate GUI editor is installed |
 | Audio | Pavucontrol | `pavucontrol` | native (GTK3) | Waybar's volume module opens it; `flr-osd` reports changes from the media keys |
@@ -114,6 +114,16 @@ after the first login is in the system menu as well: **Keybinding Cheatsheet**
 without privileges. The cheat sheet prints what each bind does ("close this
 window", "run kitty") rather than Hyprland's dispatcher name, and still lists a
 bind it does not recognise.
+
+## Visual system
+
+Every shipped surface follows [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md): the AMOLED
+canvas, carbon chrome, one lime accent reserved for state, 1.5px hairlines,
+square corners, and an 11pt Space Grotesk UI scale. The bar, launcher,
+notification centre, Settings, Store, and Sync share one geometry; GTK and Qt
+applications share the icon theme, font family, and square surfaces through
+`fluorine-artwork`. Application icons are 16px in navigation, 24px in the
+launcher, and 32px in Store rows and notifications.
 
 ## Verification
 

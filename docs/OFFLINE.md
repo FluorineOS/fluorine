@@ -14,7 +14,7 @@ online service will be available later.
 | Bar, launcher, notifications | Waybar, Fuzzel, and SwayNC run local binaries with local configuration |
 | Wallpapers and lock screen | `fluorine-artwork` installs the 4K SVG wallpapers; `flr-wall` reads them from `/usr/share/backgrounds/fluorine` |
 | Shader and appearance | `flr-shader` ships the GLSL files; no theme or font is fetched at runtime |
-| Fonts and icons | Inter, JetBrains Mono, and the icon themes come from packaged files |
+| Fonts and icons | Space Grotesk, Inter, JetBrains Mono, and the icon themes come from packaged files |
 | Settings panel | Reads and writes `~/.config` through `flr-*` commands |
 | Terminals and local tools | Kitty, Thunar, btop, `flr-doctor`, `flr-keys`, `flr-snapshot`, and snapshots are local |
 | Documentation | `man` pages, `--help` text, and the files installed under `/usr/share/doc` |

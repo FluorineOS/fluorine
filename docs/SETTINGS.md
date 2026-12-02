@@ -22,19 +22,19 @@ equivalent write the same state; nothing in `flr-settings` reimplements a subsys
 | Reduced motion | Settings > Accessibility | `flr-config` key `reduce_motion`, `hyprctl keyword animations:enabled` |
 | Monitor list and scale | Settings > Displays | `hyprctl monitors`, `hyprctl keyword monitor` |
 | Monitor layout | Settings > Displays > Open wdisplays | `wdisplays`; `kanshi` restores profiles |
-| Network status and connections | Settings > Network and Bluetooth, Waybar network module | `nmcli`, `nmtui` in a floating terminal |
-| Bluetooth devices | Settings > Network and Bluetooth, Waybar module | `flr-bt` to blueman, bluetui, or bluetoothctl |
+| Network status and connections | Settings > Connectivity, Waybar network module | `nmcli`, `nmtui` in a floating terminal |
+| Bluetooth devices | Settings > Connectivity, Waybar module | `flr-bt` to blueman, bluetui, or bluetoothctl |
 | Volume and mute | Settings > Audio, media keys | `wpctl`; `flr-osd` reports key changes |
 | Audio routing | Settings > Audio > Open mixer, or the Waybar audio module | `pavucontrol`; PipeWire/WirePlumber |
 | Do Not Disturb | Settings > Notifications | `swaync-client --dnd-on/--dnd-off` |
 | Power profile | Settings > Power, Waybar power badge | `power-profiles-daemon` |
 | Battery state | Settings > Power | read-only from `/sys/class/power_supply` |
 | Applications | `SUPER + S`, `flr-store` | Flatpak and the curated catalogue |
-| Snapshots | Settings > System and Snapshots | `flr-snapshot` through `pkexec` |
-| Updates | Settings > System and Snapshots, Waybar SYS right-click | `flr-update` (snapshot first) |
-| Diagnostics | Settings > System and Snapshots, `flr-doctor` | read-only report, redacted export |
-| System summary | Settings > System and Snapshots | `/etc/os-release`, `/proc`, `/sys`, `zramctl` |
-| Identity and links | Settings > System and Snapshots | `VERSION_ID`, `VERSION_CODENAME`, `hyprctl version` or the package, `dpkg --print-architecture`, documentation and issue URLs |
+| Snapshots | Settings > System | `flr-snapshot` through `pkexec` |
+| Updates | Settings > System, Waybar SYS right-click | `flr-update` (snapshot first) |
+| Diagnostics | Settings > System, `flr-doctor` | read-only report, redacted export |
+| System summary | Settings > System | `/etc/os-release`, `/proc`, `/sys`, `zramctl` |
+| Identity and links | Settings > System | `VERSION_ID`, `VERSION_CODENAME`, `hyprctl version` or the package, `dpkg --print-architecture`, documentation and issue URLs |
 
 `flr-settings` opens with `SUPER + comma`, is the Settings entry in `flr-ctl`
 (`SUPER + Escape`), and floats at 880x600. Waybar modules open the same tools:
@@ -98,9 +98,9 @@ regenerates the file from scratch once it exists.
 - **DND requires swaync.** If the daemon is not running the switch is disabled rather
   than silently toggling a state nothing reads.
 - **Accessibility has real limits.** The bar is not keyboard navigable or exposed to
-  Orca, window focus is a colour cue only, and small muted labels on elevated surfaces
-  measure 4.24:1. [`ACCESSIBILITY.md`](ACCESSIBILITY.md) records the measurements and the
-  remaining barriers.
+  Orca, and window focus is a colour cue only. Muted text now measures 6.33:1 on carbon;
+  [`ACCESSIBILITY.md`](ACCESSIBILITY.md) records the measurements and the remaining
+  barriers.
 - **Snapshots ask for a password.** Listing uses `pkexec` when not root, and creation
   opens `flr-snapshot` in a terminal so the prompt is visible.
 - **Update status is not cached.** The System section shows the running version, base,
