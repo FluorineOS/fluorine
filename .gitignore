@@ -1,7 +1,4 @@
-# Local-only canonical reference; never commit this directory
-SOURCE_OF_TRUTH/
-SOURCE OF TRUTH/
-
+# Project source-of-truth documents are versioned; keep ad-hoc local notes elsewhere.
 # live-build build tree
 /binary/
 /cache/
