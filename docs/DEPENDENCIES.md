@@ -83,7 +83,7 @@ They are installed from the local filesystem, not downloaded by APT.
 | Package | Version | Source repository | License |
 | --- | --- | --- | --- |
 | `fluorine-desktop` | 0.18.1 staged | `FluorineOS/fluorine-desktop` | MIT |
-| `fluorine-artwork` | 0.9.1 staged | `FluorineOS/fluorine-artwork` | MIT |
+| `fluorine-artwork` | 0.9.2 staged | `FluorineOS/fluorine-artwork` | MIT |
 | `fluorine-keyring` | 0.0.2 | `FluorineOS/fluorine-keyring` | MIT |
 
 The `.deb` files carry no GPG signature. Provenance is the source repository and the
