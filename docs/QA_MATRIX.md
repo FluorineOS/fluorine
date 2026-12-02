@@ -367,7 +367,7 @@ Ranked by combination of blast radius and absence of any execution evidence.
    `cryptsetup-initramfs` produces a system that installs successfully and never
    boots. No test in this plan has been executed.
 3. **The staged payload now matches its source.** `config/packages.chroot` carries
-   `fluorine-desktop_0.18.0` and `fluorine-artwork_0.9.0`, rebuilt from the current
+   `fluorine-desktop_0.18.1` and `fluorine-artwork_0.9.1`, rebuilt from the current
    source on 2026-12-02; the signed archive still serves 0.17.0/0.8.1 until the
    next package publication. The earlier
    `0.15.1`/`0.8.0` drift that made REG-02, UTIL-03, UTIL-07 and CAL-04
