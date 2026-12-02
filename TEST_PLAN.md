@@ -167,8 +167,8 @@ These are source and artifact facts, not test results.
 
 - Latest published image: `v0.2.0`, `FluorineOS-0.2.0-amd64.iso`, 1390624768 bytes,
   SHA-256 `9b8c045e0a5d27cfd7d148a5ca720d7e59533c6eaa9d0b51f93ae3abd7fed780`.
-- Build tree label: `0.4.0` (unreleased). Staged packages: `fluorine-desktop 0.17.0`,
-  `fluorine-artwork 0.8.1`, `fluorine-keyring 0.0.2`.
+- Build tree label: `0.4.0` (unreleased). Staged packages: `fluorine-desktop 0.18.0`,
+  `fluorine-artwork 0.9.0`, `fluorine-keyring 0.0.2`.
 - Candidate build from commit `6988b14` (workflow run 46488116477, 2026-11-30):
   `FluorineOS-0.4.0-amd64.iso`, 1,763,031,040 bytes, `.sha256` verified inside CI;
   UEFI firmware handoff (ISO-03) and headless live boot to `graphical.target` (ISO-04)
@@ -449,8 +449,9 @@ Subsystem: Waybar | Failure severity: High | Test environment: E3 QEMU installed
 
 - Preconditions: logged-in session.
 - Test procedure: inspect the bar and `waybar` journal for module load errors.
-- Expected result: 32 px top bar with workspaces and window title on the left, clock in the
-  centre, and mode, SYS, power, Bluetooth, network, audio, and battery on the right.
+- Expected result: 38 px top bar with workspaces and window title on the left, and clock,
+  mode, SYS, network, Bluetooth, audio, battery, notifications, tray, and power in the
+  status cluster on the right. The clock heads the cluster rather than sitting centred.
 - Pass criteria: every configured module renders; no error in the journal.
 
 ### WB-02 Module click actions
@@ -489,8 +490,8 @@ Subsystem: Application launcher | Failure severity: High | Test environment: E3 
 
 - Preconditions: session running.
 - Test procedure: press `SUPER + D`.
-- Expected result: Fuzzel opens with JetBrains Mono 11, `> ` prompt, 12 lines, width 40,
-  1.5 px border, no shadow.
+- Expected result: Fuzzel opens with Space Grotesk 11, `Apps > ` prompt, 10 lines, width
+  40, 24px icons, 2 px border, no rounding or shadow.
 - Pass criteria: all visual parameters match `fuzzel.ini` and input is responsive.
 
 ### LAUNCH-02 Search, icons, and launch
@@ -772,7 +773,7 @@ Subsystem: Clipboard | Failure severity: High | Test environment: E3 QEMU instal
 
 - Preconditions: at least two history entries.
 - Test procedure: press `SUPER + C`, choose an older entry, paste into Kitty.
-- Expected result: the Fuzzel list shows 12 lines with the `Clip > ` prompt and the chosen
+- Expected result: the Fuzzel list shows 10 lines with the `Clip > ` prompt and the chosen
   entry becomes the clipboard content.
 - Pass criteria: pasted text equals the selected entry.
 
