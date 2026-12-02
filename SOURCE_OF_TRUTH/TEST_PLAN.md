@@ -21,6 +21,7 @@ bash tests/run-all.sh
 cd .audit/repos/fluorine-artwork && python3 tests/design-system-test.py
 cd .audit/repos/fluorine-desktop && \
     FLUORINE_ARTWORK=../fluorine-artwork python3 tests/design-system-test.py
+cd .audit/repos/fluorine-desktop && bash tests/run-tests.sh
 ```
 
 Expected: no failures, and every visible desktop entry resolves to a Fluorine
@@ -52,9 +53,17 @@ minutes. Capture through the QEMU monitor with `.audit/qemu-shot.sh NAME`.
 | V-08 | Notifications | SwayNC panel is 360px carbon with a hairline and 32px icons |
 | V-09 | Workspace switch | Active workspace marker is lime; inactive markers stay muted |
 | V-10 | Remaining defects | Any defect that survives is photographed and named in the report |
+| V-11 | Token resolution | Shell and Flr surfaces render carbon/void with the documented accent; no default GTK grey, no unresolved named colour |
+| V-12 | Focus | A keyboard-focused control shows a 2px accent ring in GTK and the notification panel |
+| V-13 | Reduced motion | With `reduce_motion = 1`, windows and workspaces do not slide and SwayNC does not animate its panel; text remains readable |
+| V-14 | First login | The live install hint, or the installed cheat sheet, is readable at normal size and does not overlap the screen edge |
 
 ## Recording
 
 Copy the final screenshots into the release evidence directory and record the
 ISO checksum, package versions, and each V-ID result in the validation ledger.
+Include whether `/usr/share/fluorineos/theme/tokens.json` and
+`~/.config/fluorine/tokens.css` were present in the guest, because a missing
+token file is the one failure mode that turns the dark shell into inherited GTK
+defaults rather than a colour drift.
 Do not publish the ISO as part of a visual pass.

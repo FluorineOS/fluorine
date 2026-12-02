@@ -46,6 +46,13 @@ The visual target is one coherent family across GTK, Qt, the shell, and the
 launcher. A surface that is light, rounded, shadowed, or drawn from an unrelated
 icon family is a defect even when it is functional.
 
+The values are governed by `fluorine-artwork/theme/tokens.css` and
+`tokens.json`; the cross-surface rules are in
+[`MOTION_AND_INTERACTION.md`](MOTION_AND_INTERACTION.md),
+[`APPLICATION_INTEGRATION.md`](APPLICATION_INTEGRATION.md),
+[`DESKTOP_UX_STANDARDS.md`](DESKTOP_UX_STANDARDS.md), and
+[`VISUAL_REGRESSION_PLAN.md`](VISUAL_REGRESSION_PLAN.md).
+
 ## Build and validation
 
 The image is built with `live-build` from a native ext4 workspace. Companion
@@ -55,7 +62,9 @@ in QEMU with UEFI firmware and a `virtio-vga` display; static contracts alone do
 not prove GTK, Pango, Waybar, or Fuzzel output.
 
 Do not publish an ISO or a release from this tree without an explicit release
-decision. The validation ISO is a local artifact.
+decision. The validation ISO is a local artifact. Reduced motion is a session
+preference applied by `flr-config` to Hyprland, GTK and SwayNC; it is not a
+compositor-only switch.
 
 ## Constraints
 

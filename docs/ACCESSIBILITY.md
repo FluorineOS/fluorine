@@ -11,15 +11,18 @@ braille display, or switch device on hardware.
 | --- | --- | --- |
 | Accessibility section in the settings panel | Settings > Accessibility | `flr-settings`, `fluorine-desktop` |
 | Screen reader launch, discoverable from the menu and the panel | `SUPER + Escape` > Screen Reader; Settings > Accessibility | `orca` package, `flr-ctl`, `flr-settings` |
-| Reduce motion toggle | Settings > Accessibility | `flr-config` key `reduce_motion`, `hyprctl keyword animations:enabled` |
+| Reduce motion toggle | Settings > Accessibility | `flr-config` key `reduce_motion`; Hyprland `animations:enabled`, GTK `gtk-enable-animations`, SwayNC `transition-time` |
 | 2.0 output scale | Settings > Displays | `hyprctl keyword monitor` |
 | Keyboard cheatsheet reachable from Accessibility | Settings > Accessibility > Show keybindings | `flr-keys` |
 | Documented keyboard-only paths and barriers | this document, `docs/SETTINGS.md` | static audit |
 
 Reduce motion is stored in `~/.config/fluorine/config.lua` and applied by
 `flr-config apply`, which the Hyprland start hook already runs. It disables Hyprland
-window, workspace, and layer animations. Waybar and SwayNC CSS transitions are separate
-and are not affected.
+window, workspace, and layer animations, sets `gtk-enable-animations=false` in GTK 3
+and GTK 4 (which also stops Waybar and SwayNC CSS transitions), and sets the SwayNC
+notification transition to 0. Turning the preference off restores the shipped values.
+Fuzzel exposes no animation setting of its own; the compositor's layer fade is the
+only motion it has, and that is disabled with the compositor.
 
 ## Already supported
 
@@ -29,8 +32,8 @@ and are not affected.
 - **Keyboard-native system tools.** `fuzzel` (launcher and menus), `nmtui` (network),
   `bluetui`/`bluetoothctl` (Bluetooth), `pulsemixer` (audio), `btop`, `flr-store`, and
   the SwayNC control centre all operate without a pointer.
-- **Visible keyboard focus in the settings panel.** Buttons, switches, sliders, the
-  sidebar, and wallpaper tiles carry a 1.5px lime `:focus-visible` outline, verified in
+- **Visible keyboard focus.** Buttons, switches, sliders, the sidebar, wallpaper tiles
+  and notification actions carry a 2px lime focus ring with a 2px offset, verified in
   the stylesheet rather than assumed from the toolkit default.
 - **Screen reader available, not enabled.** `orca` is installed in the image and speaks
   to GTK and Qt applications through AT-SPI. It is launched on demand; it is not
@@ -104,8 +107,10 @@ text-size control; the display scale is the session-wide lever.
 6. **No high-contrast theme and no magnifier.** The palette is fixed; there is no
    high-contrast variant, and no screen magnifier is installed.
 7. **No on-screen keyboard or switch-access tool** ships with the image.
-8. **Reduced motion is partial.** It stops compositor animations; Waybar and SwayNC keep
-   their 120ms CSS transitions, and GTK applications keep toolkit animations.
+8. **Reduced motion reaches the shell and GTK, not every third-party surface.** The
+   compositor, GTK 3/4, Waybar and SwayNC all stop animating. A third-party application
+   that implements its own animation outside GTK's setting can still animate; Fuzzel
+   has no animation setting, so only its compositor layer fade is removed.
 9. **Mixed-DPI scaling is uniform in the panel.** Settings applies one scale to every
     output; per-monitor scale is a `wdisplays` task and is not persisted automatically.
 

@@ -19,7 +19,7 @@ equivalent write the same state; nothing in `flr-settings` reimplements a subsys
 | Key repeat rate and delay | Settings > Input | `flr-config` to `hyprctl input:repeat_*` |
 | Keybinding list | Settings > Accessibility, `SUPER + /` | `flr-keys` (read-only, from `hyprctl binds`) |
 | Screen reader | Settings > Accessibility, `SUPER + Escape` > Screen Reader | `orca` over AT-SPI for GTK and Qt applications |
-| Reduced motion | Settings > Accessibility | `flr-config` key `reduce_motion`, `hyprctl keyword animations:enabled` |
+| Reduced motion | Settings > Accessibility | `flr-config` key `reduce_motion`; Hyprland animation, GTK animations and the SwayNC transition |
 | Monitor list and scale | Settings > Displays | `hyprctl monitors`, `hyprctl keyword monitor` |
 | Monitor layout | Settings > Displays > Open wdisplays | `wdisplays`; `kanshi` restores profiles |
 | Network status and connections | Settings > Connectivity, Waybar network module | `nmcli`, `nmtui` in a floating terminal |

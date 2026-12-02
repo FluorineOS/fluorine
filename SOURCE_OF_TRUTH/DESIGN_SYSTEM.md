@@ -23,6 +23,28 @@ Lime is never a decorative fill and never the resting border. Every functional
 colour is paired with a label or icon so colour is not the only signal. Text on
 lime is void black.
 
+### Token source
+
+These values are not copied into each surface by hand. The semantic source is
+`fluorine-artwork/theme/tokens.css`, installed at
+`~/.config/fluorine/tokens.css` and imported by GTK 3, GTK 4, Waybar, SwayNC and
+the Flr applications. `fluorine-artwork/theme/tokens.json` is the
+machine-readable mirror used to check the formats that cannot import CSS
+(Hyprland, Fuzzel, hyprlock, Kitty, Qt). A surface stylesheet with a raw hex
+colour is a defect, not a shortcut.
+
+| Semantic name | CSS token |
+| --- | --- |
+| Void | `@flr_canvas` |
+| Carbon | `@flr_carbon` |
+| Hairline | `@flr_hairline` |
+| Lime | `@flr_accent` |
+| Accent ink | `@flr_accent_ink` |
+| Moss | `@flr_moss` |
+| Text | `@flr_text` |
+| Muted | `@flr_muted` |
+| Success / warning / error | `@flr_success` / `@flr_warning` / `@flr_error` |
+
 ## Type
 
 Space Grotesk for chrome and application body, JetBrains Mono for terminal
@@ -57,14 +79,27 @@ not define.
 
 No shadows, glows, gradients, or pills. A hairline is 1.5px in desktop CSS, 2px
 in the compositor and Fuzzel, and 1px in native GTK where the toolkit snaps
-fractional widths.
+fractional widths. Focus is the exception: it is always a **2px** accent ring,
+because a 1px outline disappears against the black canvas.
+
+## Motion
+
+Motion is a four-step scale: 90ms press feedback, 120ms hover, 150ms surfaces,
+180ms windows and workspace changes. Two monotonic ease-out curves are used;
+nothing overshoots or bounces. The full contract, including what must not
+animate, is [`MOTION_AND_INTERACTION.md`](MOTION_AND_INTERACTION.md).
+
+`reduce_motion` is a session preference, not a compositor-only flag.
+`flr-config apply` disables Hyprland animation, sets `gtk-enable-animations=false`
+in GTK 3 and GTK 4, and sets the SwayNC transition to 0. Restoring the
+preference restores the shipped timings.
 
 ## Toolkit rules
 
 - GTK 3: `gtk-theme-name=Adwaita-dark`, `gtk-icon-theme-name=Fluorine`,
-  `gtk-font-name=Space Grotesk 11`.
-- GTK 4: `gtk-theme-name=Adwaita` plus `gtk-application-prefer-dark-theme=1`.
-  GTK 4 has no separate `Adwaita-dark` variant.
+  `gtk-font-name=Space Grotesk 11`, and `@import ../fluorine/tokens.css`.
+- GTK 4: `gtk-theme-name=Adwaita` plus `gtk-application-prefer-dark-theme=1`,
+  and the same token import. GTK 4 has no separate `Adwaita-dark` variant.
 - Qt 5/6: Fusion style, Fluorine icon theme, the shipped colour file, menu icons
   off.
 - Fuzzel derives its icon box from the row line height. The row is 24px; do not
@@ -76,9 +111,16 @@ fractional widths.
 cd fluorine-artwork && python3 tests/design-system-test.py
 cd fluorine-desktop && FLUORINE_ARTWORK=../fluorine-artwork \
     python3 tests/design-system-test.py
+cd fluorine-desktop && bash tests/run-tests.sh
 ```
 
-The contracts cover icon names and stroke rules, GTK/Qt settings, bar and
-launcher geometry, the application type scale, window sizes, colours, and
-desktop entries. They do not render a toolkit; a booted image is still required
-before a visual change is called verified.
+The contracts cover icon names and stroke rules, GTK/Qt settings, the token
+layer, bar and launcher geometry, the application type scale, window sizes,
+colours, motion defaults, and desktop entries. They do not render a toolkit; a
+booted image is still required before a visual change is called verified.
+
+Related standards: [experience audit](EXPERIENCE_AUDIT.md),
+[motion and interaction](MOTION_AND_INTERACTION.md),
+[application integration](APPLICATION_INTEGRATION.md),
+[desktop UX standards](DESKTOP_UX_STANDARDS.md), and the
+[visual regression plan](VISUAL_REGRESSION_PLAN.md).
