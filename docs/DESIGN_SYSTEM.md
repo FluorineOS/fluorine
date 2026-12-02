@@ -65,7 +65,12 @@ variants use `currentColor` so hover and selection recolour them.
 Sizes: **16px** in the bar and navigation, **24px** in launcher results,
 **32px** in Store rows and notifications. The theme inherits `Adwaita,hicolor`
 only for names it does not draw; a missing name is added to the theme rather
-than filled with an unrelated family.
+than filled with an unrelated family. Application identities keep a dedicated
+app-grid glyph; a shell status glyph never overwrites the launcher artwork.
+
+GTK 3 selects `Adwaita-dark`, GTK 4 selects `Adwaita` with the dark preference,
+and Qt 5/6 use Fusion with the same icon theme and colour file. The explicit
+GTK 3 variant is required because Thunar ignored the dark preference alone.
 
 ## Components
 
@@ -75,8 +80,10 @@ than filled with an unrelated family.
   it cannot collide with the modules at 1280-1440px. Every module is icon +
   label; the notification bell is the only icon-only control and gains a lime
   dot when unread.
-- **Launcher:** one square carbon panel, `Apps > ` prompt, 10 rows, 24px icons,
-  8px padding, lime on the matched text only.
+- **Launcher:** one square carbon panel, `Apps > ` prompt, 10 rows at a 24px
+  line height, 24px icons, 8px padding, lime on the matched text only. Fuzzel
+  derives the icon box from the line height, so the row height is also the
+  icon-size control.
 - **Notifications:** 360px panel inset 6px from the screen edge, 32px icons,
   1.5px card hairline with a 3px urgency edge, lime reserved for low-urgency
   confirmations and the unread dot.
