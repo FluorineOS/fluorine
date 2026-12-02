@@ -61,11 +61,16 @@ FluorineOS builds directly on Debian 13 (`trixie`) with Hyprland pinned from the
 
 | Package | Version | Contents |
 | --- | --- | --- |
-| `fluorine-desktop` | `0.18.1` | Hyprland configuration and `flr-*` utilities |
-| `fluorine-artwork` | `0.9.2` | Wallpapers, icons, themes, and Calamares branding |
+| `fluorine-desktop` | `0.18.3` | Hyprland configuration and `flr-*` utilities |
+| `fluorine-artwork` | `0.9.3` | Wallpapers, icons, themes, and Calamares branding |
 | `fluorine-keyring` | `0.0.2` | Signing key and APT source definition |
 
 ## Design Tokens
+
+The semantic source is `fluorine-artwork/theme/tokens.css`, imported by GTK 3,
+GTK 4, Waybar, SwayNC and the Flr applications. `theme/tokens.json` mirrors the
+same values for Hyprland, Fuzzel, hyprlock, Kitty and Qt, and the contracts fail
+when a surface uses a colour outside it.
 
 | Token | Hex | Role |
 | --- | --- | --- |
@@ -256,6 +261,11 @@ The image is written to the repository root as
 | [Security policy](SECURITY.md) | How to report a vulnerability privately |
 | [Documentation index](docs/INDEX.md) | Every document in the tree |
 | [Source of truth](SOURCE_OF_TRUTH/PROJECT_CONTEXT.md) | Project context, design invariants, architecture gotchas, build status, and the visual test plan |
+| [Experience audit](SOURCE_OF_TRUTH/EXPERIENCE_AUDIT.md) | Findings, root causes, fixes and the remaining product-quality debt |
+| [Motion and interaction](SOURCE_OF_TRUTH/MOTION_AND_INTERACTION.md) | Timing scale, easing, reduced motion and interaction states |
+| [Application integration](SOURCE_OF_TRUTH/APPLICATION_INTEGRATION.md) | GTK/Qt palette, tokens, icons, window rules and a new-app checklist |
+| [Desktop UX standards](SOURCE_OF_TRUTH/DESKTOP_UX_STANDARDS.md) | Shell, launcher, windows, notifications, settings and accessibility behaviour |
+| [Visual regression plan](SOURCE_OF_TRUTH/VISUAL_REGRESSION_PLAN.md) | Screenshot matrix, build/boot gates and evidence rules |
 | [Building](docs/BUILD.md) and [Contributing](docs/CONTRIBUTING.md) | Build architecture, dependencies, contribution workflow |
 
 ## License

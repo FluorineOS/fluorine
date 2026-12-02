@@ -7,6 +7,13 @@ canonical, component-by-component specification lives in
 
 ## Tokens
 
+The eleven values below are defined once in
+`fluorine-artwork/theme/tokens.css` and imported by GTK 3/4, Waybar, SwayNC and
+the Flr applications. Hyprland, Fuzzel, hyprlock, Kitty and Qt use the same
+values in formats that cannot import CSS; `theme/tokens.json` is the
+machine-readable mirror the contracts check. A raw hex colour in a surface
+stylesheet is a defect.
+
 | Token | Hex | Role |
 | --- | --- | --- |
 | Void | `#000000` | Desktop, application pages, terminal |
@@ -103,8 +110,17 @@ GTK 3 variant is required because Thunar ignored the dark preference alone.
 | Disabled | Muted text at 50% opacity; no hover |
 | Destructive | Error colour on the label or edge; fill stays carbon |
 
-Focus is always visible through a border, underline, or fill in addition to
-colour.
+Focus is always visible through a 2px accent ring, underline, or fill in
+addition to colour. The 2px ring is the GTK and notification-panel standard; a
+1px outline was too easy to lose on the black canvas.
+
+## Motion
+
+Motion uses four durations: 90ms press feedback, 120ms hover, 150ms surfaces
+and 180ms windows. Both curves are monotonic ease-out; nothing bounces or
+overshoots. Reduced motion disables Hyprland animation, GTK transitions (GTK 3
+and 4, including Waybar and SwayNC CSS) and the SwayNC slide. The full contract
+is [`SOURCE_OF_TRUTH/MOTION_AND_INTERACTION.md`](../SOURCE_OF_TRUTH/MOTION_AND_INTERACTION.md).
 
 ## Verifying a change
 
@@ -116,7 +132,10 @@ cd fluorine-desktop && FLUORINE_ARTWORK=../fluorine-artwork \
     python3 tests/design-system-test.py
 ```
 
-These check icon names and stroke rules, GTK/Qt settings, bar and launcher
-geometry, the application type scale, window-rule sizes, colours, and desktop
-entries. They do not render GTK or Waybar; a booted ISO is still required before
-claiming a visual change is verified.
+These check icon names and stroke rules, GTK/Qt settings, the shared token
+layer, bar and launcher geometry, the application type scale, window-rule
+sizes, colours, motion defaults, and desktop entries. They do not render GTK or
+Waybar; a booted ISO is still required before claiming a visual change is
+verified. See the [visual regression plan](../SOURCE_OF_TRUTH/VISUAL_REGRESSION_PLAN.md)
+for the capture matrix, and the [experience audit](../SOURCE_OF_TRUTH/EXPERIENCE_AUDIT.md)
+for what remains open.

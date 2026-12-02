@@ -31,6 +31,7 @@
 # Local-only source artwork copies and internal audit state
 /walls/
 /docs/CONSISTENCY.md
+/.audit/
 
 # Validation output and test scratch space
 /validation-logs/

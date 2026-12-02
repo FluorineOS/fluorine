@@ -167,8 +167,8 @@ These are source and artifact facts, not test results.
 
 - Latest published image: `v0.2.0`, `FluorineOS-0.2.0-amd64.iso`, 1390624768 bytes,
   SHA-256 `9b8c045e0a5d27cfd7d148a5ca720d7e59533c6eaa9d0b51f93ae3abd7fed780`.
-- Build tree label: `0.4.0` (unreleased). Staged packages: `fluorine-desktop 0.18.1`,
-  `fluorine-artwork 0.9.2`, `fluorine-keyring 0.0.2`.
+- Build tree label: `0.3.0` (unreleased). Staged packages: `fluorine-desktop 0.18.3`,
+  `fluorine-artwork 0.9.3`, `fluorine-keyring 0.0.2`.
 - Candidate build from commit `6988b14` (workflow run 46488116477, 2026-11-30):
   `FluorineOS-0.4.0-amd64.iso`, 1,763,031,040 bytes, `.sha256` verified inside CI;
   UEFI firmware handoff (ISO-03) and headless live boot to `graphical.target` (ISO-04)
