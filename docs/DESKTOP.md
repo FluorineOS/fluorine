@@ -42,6 +42,8 @@ image ships `flr-store`, whose Web category installs `firefox-esr` or
 would add the largest single package on the medium for a choice most users want
 to make themselves.
 
+When Firefox is installed, the session selects its native Wayland backend.
+
 The consequence is honest: nothing registers `x-scheme-handler/http` or
 `x-scheme-handler/https`, so a link clicked in a PDF or another application does
 nothing until a browser is installed. The default handler list deliberately does

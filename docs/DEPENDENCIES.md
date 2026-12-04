@@ -19,7 +19,7 @@ time; `build-info.txt` records the versions that were actually installed.
 | --- | --- | --- |
 | `base.list.chroot` | 28 | Kernel, systemd, NetworkManager, PipeWire, firewall, fonts, console and user tools, installer runtime libraries, unattended security updates |
 | `hardware.list.chroot` | 34 | Firmware, microcode, wireless, VA-API and Vulkan, audio capture, storage, power, printing, accessibility |
-| `hyprland.list.chroot` | 33 | Hyprland and its session tools, CJK input methods, screen recording and clipboard persistence, portals, greeter, bar, launcher, file manager |
+| `hyprland.list.chroot` | 32 | Hyprland and its session tools, CJK input methods, screen recording and clipboard persistence, portals, greeter, bar, launcher, file manager |
 | `installer.list.chroot` | 15 | Calamares, GRUB EFI, live-boot, LUKS, Btrfs, filesystem tools, os-prober, squashfs-tools |
 | `fluorine.list.chroot` | 5 | The three project packages, `cryptsetup-initramfs`, and `snapper` |
 
@@ -27,6 +27,9 @@ No package appears in more than one manifest. Some entries are also declared in
 `fluorine-desktop`'s `Depends` (`git`, `jq`, `python3`, `udisks2`, `polkitd`, `sudo`);
 the duplication is deliberate, because the image must remain coherent even if the
 desktop package metadata changes, and APT installs a duplicated dependency once.
+
+`mesa-utils` is a desktop package dependency because `docs/HARDWARE_COMPATIBILITY.md`
+uses it for graphics diagnostics.
 
 `wget` is the one base entry with no consumer in the image or in the shipped desktop
 utilities. It is retained as a general-purpose user tool rather than as a build or

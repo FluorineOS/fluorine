@@ -246,6 +246,14 @@ else
     bad "packages listed more than once: $(printf '%s' "${duplicates}" | tr '\n' ' ')"
 fi
 
+if [ -n "${DESKTOP}" ] &&
+    grep -qF 'mesa-utils' "${DESKTOP}/debian/control" &&
+    ! grep -rqxF 'mesa-utils' "${LISTS}"/*.list.chroot; then
+    ok "mesa-utils is owned by fluorine-desktop, not duplicated in the image manifest"
+else
+    bad "mesa-utils is missing from fluorine-desktop or duplicated in an image manifest"
+fi
+
 # The image cannot boot a desktop without these. Each one is named because a
 # removal here is a release defect, not a size optimisation.
 required="hyprland hypridle hyprlock waybar kitty fuzzel greetd tuigreet
@@ -310,6 +318,29 @@ if command -v dpkg-deb >/dev/null 2>&1; then
     done
 else
     printf 'SKIP  dpkg-deb is not installed; staged packages not inspected\n'
+fi
+
+if grep -qF -- "--exclude='__pycache__/'" "${PUBLISH_DEB}" &&
+    grep -qF -- "--exclude='*.pyc'" "${PUBLISH_DEB}"; then
+    ok "package publishing excludes Python bytecode and cache directories"
+else
+    bad "publish-deb.sh does not exclude Python bytecode and cache directories"
+fi
+
+if command -v dpkg-deb >/dev/null 2>&1; then
+    staged_desktop=$(find "${STAGED}" -maxdepth 1 -name 'fluorine-desktop_*.deb' -print -quit)
+    if [ -n "${staged_desktop}" ]; then
+        package_contents=$(dpkg-deb --contents "${staged_desktop}") || {
+            bad "could not inspect staged fluorine-desktop package contents"
+            package_contents=""
+        }
+        if [ -n "${package_contents}" ] &&
+            printf '%s\n' "${package_contents}" | grep -Eq '/__pycache__/|\.pyc$'; then
+            bad "staged fluorine-desktop package contains Python bytecode"
+        elif [ -n "${package_contents}" ]; then
+            ok "staged fluorine-desktop package contains no Python bytecode"
+        fi
+    fi
 fi
 
 if [ -n "${DESKTOP}" ] && command -v dpkg-parsechangelog >/dev/null 2>&1; then

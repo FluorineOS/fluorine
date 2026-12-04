@@ -22,7 +22,6 @@ thunar
 gvfs
 gvfs-backends
 tumbler
-mesa-utils
 fcitx5
 fcitx5-frontend-all
 fcitx5-config-qt

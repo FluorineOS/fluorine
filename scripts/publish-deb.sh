@@ -123,6 +123,8 @@ copy_source() {
     printf 'syncing %s -> %s\n' "$tree" "$destination"
     rsync -a \
         --exclude='.git/' \
+        --exclude='__pycache__/' \
+        --exclude='*.pyc' \
         --exclude='*.deb' \
         --exclude='*.changes' \
         --exclude='*.buildinfo' \
