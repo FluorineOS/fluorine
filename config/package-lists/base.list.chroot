@@ -8,6 +8,7 @@ blueman
 # Firmware, microcode, and device integration live in hardware.list.chroot.
 pipewire-audio
 ufw
+unattended-upgrades
 zram-tools
 # User-facing transfer tools. curl is also what flr-doctor uses for the APT
 # repository reachability check, and it reports INFO rather than failing when

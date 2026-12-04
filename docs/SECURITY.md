@@ -36,6 +36,8 @@ session.
 | Firewall | `deny incoming`, `allow outgoing`, enabled in the image | `config/hooks/normal/0200-services.hook.chroot` |
 | Inbound ports | `5353/udp` only, for multicast DNS printer discovery | same hook |
 | Remote access | No SSH, telnet, SMB, NFS, or FTP server is installed | `config/package-lists/` |
+| Bluetooth | Service is not enabled at boot; BlueZ starts through D-Bus when a user opens a manager | `config/hooks/normal/0200-services.hook.chroot` |
+| Automatic updates | `unattended-upgrades` installs only Debian `trixie-security`; automatic reboot and package removal are disabled | `config/package-lists/base.list.chroot`, `/etc/apt/apt.conf.d/` |
 | Disk encryption | LUKS1 available in the installer, keyslot unlocked once by GRUB | `partition.conf`, `fstab.conf` |
 | Machine identity | `machineid` module writes a fresh `/etc/machine-id` per install | `settings.conf` |
 | Live credentials | Live session may run Calamares without a password; the rule is deleted on install | `0400-live-calamares-polkit.hook.chroot`, `installer-cleanup` |
@@ -55,8 +57,8 @@ no ufw application profile, so the port is opened by number.
 Everything else that listens does so on a local socket or on loopback: CUPS
 binds `localhost:631` and is socket activated, NetworkManager, BlueZ, UPower
 and power-profiles-daemon are D-Bus services, and PipeWire listens on a user
-runtime directory. There is no sshd, no Samba, no NFS server, and no RPC
-service in the image.
+runtime directory. BlueZ is started on demand rather than at boot. There is no
+sshd, no Samba, no NFS server, and no RPC service in the image.
 
 ### Privilege boundaries
 
@@ -134,7 +136,9 @@ it means the session is unlocked after a resume in that mode.
 Package integrity rests on two signing keys, not on the transport: Debian's
 archive key for `trixie` and `trixie-backports`, and the FluorineOS archive key
 for the three project packages and later updates. The project key is scoped by
-`Signed-By` in the installed system rather than trusted globally. Workflow
+`Signed-By` in the installed system rather than trusted globally. The keyring
+package also pins only `fluorine-*` packages to the signed `Origin: FluorineOS`,
+`Codename: trixie` archive; Debian package priorities are unchanged. Workflow
 actions are pinned to commit SHAs.
 
 What is weaker: the archive key has no expiry, the staged project `.deb` files
@@ -148,7 +152,7 @@ source, the key fingerprint, the CI actions, and these residual risks.
 | --- | --- | --- |
 | No Secure Boot | Firmware with Secure Boot refuses the medium and the install | Turn Secure Boot off, or enrol a key and sign the chain |
 | LUKS1 only | Weaker key derivation than LUKS2/Argon2id | Use a long passphrase |
-| No automatic security updates | Debian security fixes arrive only when the user runs `flr-update` | Run it regularly; it snapshots first |
+| Automatic security updates are not snapshotted | The Debian security-only unattended path does not use `flr-update`'s pre-update Btrfs snapshot | It cannot upgrade ordinary or FluorineOS packages or reboot; use `flr-update` for interactive upgrades |
 | No Mandatory Access Control | AppArmor is not enabled and no profile is shipped | Run untrusted applications in a Flatpak or `flr-box` container |
 | No integrity monitoring | No AIDE or IMA; a modified binary is not detected | Reinstall or verify packages with `dpkg --verify` |
 | `pkexec` in the desktop helpers | The polkit agent authorises a program, not a command line | Commands are fixed in `fluorine-desktop`; keep it that way |
@@ -156,12 +160,11 @@ source, the key fingerprint, the CI actions, and these residual risks.
 | Greeter remembers the last user | The username is visible at the login screen | Delete `/var/lib/tuigreet/lastuser` or drop `--remember` |
 | Unattended installer log | The log records the chosen hostname and username | It holds no credentials after redaction |
 
-`unattended-upgrades` is deliberately not installed. Automatic upgrades would
-bypass the pre-update Btrfs snapshot that `flr-update` takes, and a distro that
-snapshots before every upgrade should not have a second, snapshot-less path.
-Users who prefer automatic security updates can install it and configure
-`Unattended-Upgrade::Origins-Pattern` for `Debian-Security` themselves; doing so
-means accepting an upgrade that no snapshot covers.
+`unattended-upgrades` is configured for the Debian security suite only. The
+explicit allowlist replaces Debian's broader defaults, and automatic reboot and
+unused-package removal are disabled. This narrow path does not create the
+pre-update Btrfs snapshot used by `flr-update`; that limitation is documented
+so users can choose the unattended security behavior knowingly.
 
 ## Verification requirements
 

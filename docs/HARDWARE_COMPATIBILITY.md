@@ -38,13 +38,13 @@ initramfs `MODULES=most`; there is no local `.config`, no DKMS build, and no
 module blacklist. A device works only if its driver is in that Debian kernel;
 the project cannot enable an extra driver at build time.
 
-The live command line adds `nvidia_drm.modeset=1 nvidia_drm.fbdev=1` and
-`systemd.setenv=WLR_RENDERER_ALLOW_SOFTWARE=1` (`auto/config`). The installed
-GRUB default is `quiet splash` only (`etc/default/grub`). The two `nvidia_drm`
-parameters are meaningful only with the proprietary NVIDIA module, which is not
-installed; nouveau ignores them. A user who installs `nvidia-driver` must add
-`nvidia_drm.modeset=1` to the installed command line as documented in
-`docs/HARDWARE.md`.
+The normal live command line is `boot=live components quiet splash`
+(`auto/config`); the installed GRUB default is `quiet splash` only
+(`etc/default/grub`). Software rendering is enabled only by the explicit Safe
+Graphics menu entry. The image does not set NVIDIA-specific parameters because
+the shipped NVIDIA path is nouveau. A user who installs the proprietary
+`nvidia-driver` must add `nvidia_drm.modeset=1` to the installed command line
+as documented in `docs/HARDWARE.md`.
 
 ## Compatibility matrix
 

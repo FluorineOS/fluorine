@@ -97,17 +97,32 @@ file_lacks "flr-snapshot repairs nothing" "${SNAPSHOT}" 'mkfs|fsck|wipefs'
 
 # --- Image configuration ---------------------------------------------------
 
-# No automatic upgrade: no unattended-upgrades package and no periodic apt
-# configuration in the image.
+# Unattended upgrades are limited to Debian security fixes.
 if grep -qE '^unattended-upgrades$' "${REPO}"/config/package-lists/*.list.chroot 2>/dev/null; then
-    bad "unattended-upgrades is installed, which contradicts the documented workflow"
+    ok "unattended-upgrades is installed for security-only updates"
 else
-    ok "no unattended-upgrades package"
+    bad "unattended-upgrades is missing"
 fi
-if find "${REPO}/config/includes.chroot" -name '*auto-upgrades*' -o -name '10periodic' 2>/dev/null | grep -q .; then
-    bad "the image ships an APT periodic configuration"
+PERIODIC="${REPO}/config/includes.chroot/etc/apt/apt.conf.d/20auto-upgrades"
+SECURITY_UPDATES="${REPO}/config/includes.chroot/etc/apt/apt.conf.d/99fluorine-security-updates"
+if grep -qE '^APT::Periodic::Update-Package-Lists "1";$' "${PERIODIC}" 2>/dev/null &&
+    grep -qE '^APT::Periodic::Unattended-Upgrade "1";$' "${PERIODIC}" 2>/dev/null; then
+    ok "daily package-list refresh and unattended installation are configured"
 else
-    ok "the image ships no APT periodic configuration"
+    bad "daily security update timers are not configured"
+fi
+if grep -qE '^#clear Unattended-Upgrade::Origins-Pattern;$' "${SECURITY_UPDATES}" 2>/dev/null &&
+    grep -q "origin=Debian,codename=\${distro_codename}-security,label=Debian-Security" "${SECURITY_UPDATES}" 2>/dev/null &&
+    ! grep -q "codename=\${distro_codename},label=Debian\"" "${SECURITY_UPDATES}" 2>/dev/null; then
+    ok "only the Debian security origin is allowed"
+else
+    bad "unattended updates are not restricted to Debian security"
+fi
+if grep -qE '^Unattended-Upgrade::Automatic-Reboot "false";$' "${SECURITY_UPDATES}" 2>/dev/null &&
+    grep -qE '^Unattended-Upgrade::Remove-Unused-Dependencies "false";$' "${SECURITY_UPDATES}" 2>/dev/null; then
+    ok "automatic reboot and package removal are disabled"
+else
+    bad "automatic updates can reboot or remove packages"
 fi
 
 # Snapper cleanup has to stay enabled or the snapshot store grows without bound.

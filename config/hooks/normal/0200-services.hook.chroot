@@ -30,7 +30,9 @@ disable_unit() {
 
 main() {
     enable_unit NetworkManager.service
-    enable_unit bluetooth.service
+    # BlueZ remains available through D-Bus activation when the user opens a
+    # Bluetooth manager, but the radio stack does not start on every boot.
+    disable_unit bluetooth.service
     enable_unit greetd.service
     enable_unit ufw.service
 

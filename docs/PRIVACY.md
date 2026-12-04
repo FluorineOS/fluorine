@@ -15,20 +15,21 @@ GitHub's terms; the distribution itself is not involved.
 
 | Source | Destination | When | What is sent |
 | --- | --- | --- | --- |
-| APT | Debian mirrors, `https://fluorineos.github.io/apt-repo` | When the user runs `flr-update` or `apt` | Repository metadata and package requests |
+| APT | Debian mirrors, including `trixie-security`, and `https://fluorineos.github.io/apt-repo` | Manual package operations; security metadata is checked daily and matching security upgrades are installed automatically | Repository metadata and package requests |
 | NetworkManager | Wi-Fi access points | When scanning | Probe requests with a randomised MAC address |
 | avahi-daemon | Local network, multicast 5353/udp | Continuously while running | mDNS queries and answers for printer discovery |
 | DHCP client | The local network | On connect | Hostname (NetworkManager's default) and a DHCP client identifier |
 | Optional `flr-doctor` probe | The APT repository | When `flr-doctor` runs without `--offline` | A reachability request |
 
-No update timer runs an upgrade on its own: `apt-daily` and
-`apt-daily-upgrade` are present from the `apt` package and do nothing, because
-`unattended-upgrades` and its periodic configuration are not installed. Nothing
-is uploaded when the machine is idle.
+`apt-daily` checks package metadata, and `apt-daily-upgrade` installs only
+packages from Debian's `trixie-security` suite. Ordinary Debian and FluorineOS
+packages are not automatically upgraded, and no automatic reboot occurs.
+Nothing is uploaded to FluorineOS when the machine is idle.
 
-The APT repository is only contacted when the user runs an update. The three
-FluorineOS packages are installed from the image at install time, so a fresh
-installation does not need the repository at all.
+The FluorineOS APT archive is contacted only during manual package operations.
+The three FluorineOS packages are installed from the image at install time, so
+a fresh installation does not need the project repository for its security
+updates.
 
 ## Data written on the machine
 

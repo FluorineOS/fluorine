@@ -212,10 +212,12 @@ fi
 # A missing pin means Hyprland resolves from trixie and the build fails late,
 # after the bootstrap.
 if [ -f "${REPO}/config/archives/backports.pref.chroot" ] &&
-    grep -q 'Pin: release n=trixie-backports' "${REPO}/config/archives/backports.pref.chroot"; then
-    ok "the backports pin is present"
+    grep -q 'Pin: release o=Debian Backports,n=trixie-backports' \
+        "${REPO}/config/archives/backports.pref.chroot" &&
+    grep -q '^Pin-Priority: 100$' "${REPO}/config/archives/backports.pref.chroot"; then
+    ok "the backports pin verifies the Debian origin and keeps default priority"
 else
-    bad "config/archives/backports.pref.chroot does not pin trixie-backports"
+    bad "config/archives/backports.pref.chroot does not safely pin Debian trixie-backports"
 fi
 
 # CRLF in a hook or an archive list breaks the build in a way that reads like a

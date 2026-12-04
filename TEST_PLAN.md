@@ -175,8 +175,8 @@ These are source and artifact facts, not test results.
   both passed. The run uploaded the image as a workflow artifact; nothing was published.
 - Archive serves the same three versions; `Release.gpg` and `InRelease` verify against the
   packaged key, fingerprint `DCF8 D117 1411 43E6 5F93 0B55 206E 4955 40B3 6253`.
-- Hyprland `0.55.x` from `trixie-backports`, pinned at priority 900 with the
-  `libxkbcommon` family.
+- Hyprland `0.55.x` from `trixie-backports`, pinned at priority 100 with the
+  verified `Debian Backports` origin and `trixie-backports` codename.
 - Calamares sequence: welcome, locale, keyboard, partition, users, summary; then the exec
   phase with `update_db: false`, Btrfs default, LUKS1 automated partitioning.
 - Idle policy: dim 300 s, lock 600 s, suspend 1200 s on battery only. No DPMS-off listener
@@ -647,10 +647,11 @@ Subsystem: Networking and Wi-Fi | Failure severity: High | Test environment: E5 
 Subsystem: Bluetooth | Failure severity: High | Test environment: E4 Physical | Result status: NOT TESTED
 
 - Preconditions: a machine with a Bluetooth adapter and no soft block.
-- Test procedure: run `systemctl status bluetooth`, `rfkill list bluetooth`, and
-  `bluetoothctl show`; confirm the unit is enabled at boot.
-- Expected result: the service is active and enabled, the adapter is powered and not
-  soft-blocked, and a controller address is reported.
+- Test procedure: after a clean boot, check `systemctl is-enabled bluetooth`
+  and `systemctl is-active bluetooth`; then open `blueman-manager` and run
+  `bluetoothctl show`.
+- Expected result: the service is not enabled or active at boot, D-Bus starts it
+  when the user requests Bluetooth, and the adapter remains user-controllable.
 - Pass criteria: no blocked radio and a powered controller with the expected alias.
 
 ### BT-02 flr-bt opens a usable manager
@@ -1723,8 +1724,7 @@ Subsystem: Hardware graphics | Failure severity: Medium | Test environment: E4 P
 - Preconditions: physical machine with an NVIDIA GPU, Turing or newer to exercise the
   GSP path. `firmware-nvidia-graphics` supplies the GSP blobs; the proprietary driver is
   not shipped and installing it is a documented user action, not a distribution feature.
-  `auto/config` appends `nvidia_drm.modeset=1 nvidia_drm.fbdev=1` to the live command
-  line.
+  The normal live entry does not set NVIDIA-specific parameters.
 - Test procedure: boot the live medium, run `lspci -nnk | grep -A3 -i vga`,
   `journalctl -b -k | grep -i nouveau`, and `hyprctl systeminfo`. If the panel stays
   black, boot the Safe Graphics entry and record which entry worked.
@@ -1814,13 +1814,15 @@ Subsystem: System services | Failure severity: Critical | Test environment: E2 Q
 Subsystem: System services | Failure severity: High | Test environment: E2 QEMU live, E3 QEMU installed | Result status: NOT TESTED
 
 - Preconditions: `config/hooks/normal/0200-services.hook.chroot` owns enablement.
-- Test procedure: run `systemctl is-enabled` for `NetworkManager`, `bluetooth`,
-  `greetd`, `ufw`, `power-profiles-daemon`, `avahi-daemon`, and `cups.socket`; then for
-  `cups.service` and `cups.path`; finally `systemctl list-unit-files --state=enabled` on the
-  installed system.
-- Expected result: the seven units report `enabled`; `cups.service` and `cups.path`
+- Test procedure: run `systemctl is-enabled` for `NetworkManager`, `greetd`, `ufw`,
+  `power-profiles-daemon`, `avahi-daemon`, and `cups.socket`; then for `bluetooth`,
+  `cups.service`, and `cups.path`; finally `systemctl list-unit-files --state=enabled`
+  on the installed system.
+- Expected result: the six always-on units report `enabled`; `bluetooth`,
+  `cups.service`, and `cups.path`
   report `disabled`, because printing is socket activated and `cups.path` would otherwise
-  start cupsd on every boot after the first print. On the installed system the same seven
+  start cupsd on every boot after the first print. D-Bus starts Bluetooth when requested.
+  On the installed system the same six
   are enabled, and `snapper-init` has disabled `snapper-boot.timer` and
   `snapper-timeline.timer`, leaving `snapper-cleanup.timer` as the only snapper timer.
 - Pass criteria: every named unit in the expected state. A re-enabled `cups.service`

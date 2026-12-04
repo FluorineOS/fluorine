@@ -50,7 +50,7 @@ If a problem is missing here, report it with the template in
 
 | Issue | Kind | Effect | Where |
 | --- | --- | --- | --- |
-| No automatic updates | Design limit | Debian security fixes arrive when the user runs `flr-update` | [SECURITY](SECURITY.md) |
+| Automatic security updates lack a pre-update snapshot | Design limit | Only Debian `trixie-security` updates install unattended; this path does not use `flr-update`'s Btrfs snapshot | [SECURITY](SECURITY.md), [MAINTENANCE](MAINTENANCE.md) |
 | No `autoremove` | Design limit | Nothing is removed on the user's behalf; disk reclamation is manual | [MAINTENANCE](MAINTENANCE.md) |
 | Upgrades stop at held packages | Design limit | `flr-update` uses `upgrade`, not `full-upgrade`; a package needing a removal stays held | [MAINTENANCE](MAINTENANCE.md) |
 | Codename upgrades unsupported | Design limit | Moving from trixie to a later Debian release is not tested and the backports pin would need rewriting | [MAINTENANCE](MAINTENANCE.md) |

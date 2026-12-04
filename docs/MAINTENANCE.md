@@ -34,13 +34,13 @@ Three sources, and only three:
 | Source | Suite | Trust |
 | --- | --- | --- |
 | Debian | `trixie` | Debian archive keyring |
-| Debian backports | `trixie-backports`, pinned to a named package list at priority 900 | Debian archive keyring |
-| FluorineOS | `trixie` on `https://fluorineos.github.io/apt-repo` | `Signed-By` a single key shipped by `fluorine-keyring` |
+| Debian backports | `trixie-backports`, priority 100 for the named package list and verified Debian Backports identity | Debian archive keyring |
+| FluorineOS | `trixie` on `https://fluorineos.github.io/apt-repo` | `Signed-By` a single key shipped by `fluorine-keyring`; `fluorine-*` packages pinned to Origin `FluorineOS`, Codename `trixie` |
 
 The backports pin is a name list (`hyprland*`, `hypridle*`, `hyprlock*`,
 `libhypr*`, `xdg-desktop-portal-hyprland`, and the few libraries those need), not
-a blanket preference, so nothing else is ever taken from backports. Verify it
-with `apt-cache policy hyprland` and `apt-cache policy <any other package>`.
+a blanket preference. Priority 100 leaves ordinary Debian package selection
+unchanged; verify with `apt-cache policy hyprland` and `apt-cache policy bash`.
 
 ## How an upgrade runs
 
@@ -60,13 +60,19 @@ Two deliberate properties:
   the user did not ask to remove, which is the wrong default for a workstation.
 - **No `autoremove`.** Nothing is deleted on the user's behalf.
 
-There is no automatic upgrade. Debian's `apt` package enables `apt-daily.timer`
-and `apt-daily-upgrade.timer`, and on a fresh FluorineOS image both do nothing:
-`/usr/lib/apt/apt.systemd.daily` runs `unattended-upgrade` only when that binary
-exists and `APT::Periodic::Unattended-Upgrade` is set, and the image installs
-neither `unattended-upgrades` nor any `APT::Periodic` configuration. Check with
-`apt-config dump | grep Periodic` (expected: no output) and
-`systemctl list-timers 'apt*'` (the timers exist and last ran without doing work).
+Unattended upgrades are limited to Debian's `trixie-security` suite. The image
+does not install ordinary `trixie` or FluorineOS packages automatically, does
+not remove unused packages, and never reboots automatically. The periodic
+configuration is in `/etc/apt/apt.conf.d/20auto-upgrades` and
+`99fluorine-security-updates`. Check the active allowlist with
+`apt-config dump | grep 'Unattended-Upgrade::Origins-Pattern::'`; it must contain
+only the Debian security origin. `sudo unattended-upgrade --dry-run --debug`
+shows which packages would be installed.
+
+Automatic security updates do not use `flr-update`'s pre-update Btrfs snapshot.
+They are deliberately limited to security fixes and do not perform a release
+upgrade. Use `flr-update` for interactive upgrades that require the snapshot
+guard.
 
 Release upgrades between Debian codenames are **not** supported by FluorineOS
 today. `trixie` is pinned everywhere; a `forky` upgrade is a Debian operation

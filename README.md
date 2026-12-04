@@ -149,7 +149,7 @@ installed system. No desktop icon is shipped, because Hyprland draws no desktop.
 | Memory | 4 GB RAM | 8 GB RAM or more |
 | Storage | 20 GB free disk | 50 GB NVMe or SSD |
 | Firmware | UEFI 64-bit | UEFI 64-bit |
-| Graphics | DRM/KMS compatible GPU | Intel, AMD, or NVIDIA |
+| Graphics | DRM/KMS compatible GPU | Intel, AMD, or NVIDIA through nouveau only; no proprietary driver ships |
 
 The image ships a `grub-efi` bootloader only, so a machine that boots in legacy
 BIOS mode cannot start it. Secure Boot must be disabled: neither the medium nor

@@ -40,7 +40,7 @@ what the unit files and scripts do.
 | Unit | Purpose | State |
 | --- | --- | --- |
 | `NetworkManager.service` | Network links and Wi-Fi | enabled |
-| `bluetooth.service` | Bluetooth stack | enabled |
+| `bluetooth.service` | Bluetooth stack | disabled at boot; started through D-Bus when requested |
 | `greetd.service` | Session login on vt 7 | enabled |
 | `ufw.service` | Applies the firewall policy (one-shot) | enabled |
 | `power-profiles-daemon.service` | Backs `flr-power` and the Waybar power module | enabled |
