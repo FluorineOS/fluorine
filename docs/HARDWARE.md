@@ -179,8 +179,9 @@ sudo apt update
 sudo apt install linux-headers-amd64 nvidia-driver
 ```
 
-The live medium already boots with `nvidia_drm.modeset=1`. An installed system
-on the proprietary driver needs that parameter as well:
+Neither the normal live entry nor an installed system sets an NVIDIA-specific
+parameter. An installed system using the optional proprietary driver needs
+`nvidia_drm.modeset=1`:
 
 ```sh
 sudo sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"/GRUB_CMDLINE_LINUX_DEFAULT="\1 nvidia_drm.modeset=1"/' /etc/default/grub

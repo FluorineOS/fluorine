@@ -108,10 +108,7 @@ for param in \
     'boot=live' \
     'components' \
     'quiet' \
-    'splash' \
-    'nvidia_drm.modeset=1' \
-    'nvidia_drm.fbdev=1' \
-    'systemd.setenv=WLR_RENDERER_ALLOW_SOFTWARE=1'; do
+    'splash'; do
     case " ${bootappend} " in
         *" ${param} "*) ;;
         *) missing_params="${missing_params} ${param}" ;;
@@ -123,6 +120,15 @@ if [ -n "${bootappend}" ] && [ -z "${missing_params}" ]; then
 else
     bad "live boot parameters missing or unreadable:${missing_params:- (none parsed)}"
 fi
+
+case " ${bootappend} " in
+    *" nvidia_drm."*|*" systemd.setenv=WLR_RENDERER_ALLOW_SOFTWARE=1 "*)
+        bad "normal boot enables a hardware-specific parameter or software rendering"
+        ;;
+    *)
+        ok "normal boot does not force NVIDIA parameters or software rendering"
+        ;;
+esac
 
 if [ -n "${bootappend}" ] && [[ " ${bootappend} " != *" persistence "* ]]; then
     ok "the live command line asks for no persistence"

@@ -114,7 +114,7 @@ ISO.
 | Source | Effect | Realistic mitigation |
 | --- | --- | --- |
 | Debian mirror state | Package versions change daily; the same tree builds different images on different days | Pin a snapshot via `snapshot.debian.org`; not done |
-| `trixie-backports` | Hyprland moves within 0.55.x; the pin fixes the suite, not the version | Record `hyprland` version in provenance; enforcing it needs a snapshot |
+| `trixie-backports` | Hyprland moves within 0.55.x; the origin/codename pin is priority 100 and fixes the suite, not the version | Record `hyprland` version in provenance; enforcing it needs a snapshot |
 | Project archive (`fluorineos.github.io/apt-repo`) | Mutable Pages content; a rebuild can pull a newer package than the one recorded | Record versions in provenance; sign and freeze per release |
 | Build clock | ISO volume timestamps, file mtimes, archive member times | `SOURCE_DATE_EPOCH` set from the commit; tools honour it unevenly |
 | Filesystem ordering | File order inside the squashfs follows directory traversal, which is not fixed by the tree | Compare two builds' contents; a `-sort` file would pin it, and none is configured |

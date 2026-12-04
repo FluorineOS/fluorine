@@ -4,7 +4,7 @@
     {
       "action": "external_directory",
       "resource": "*",
-      "effect": "allow"
+      "effect": "ask"
     },
     {
       "action": "shell",
@@ -13,72 +13,52 @@
     },
     {
       "action": "shell",
-      "resource": "git *",
+      "resource": "git status*",
       "effect": "allow"
     },
     {
       "action": "shell",
-      "resource": "gh *",
+      "resource": "git diff*",
       "effect": "allow"
     },
     {
       "action": "shell",
-      "resource": "shellcheck *",
+      "resource": "git log*",
       "effect": "allow"
     },
     {
       "action": "shell",
-      "resource": "apt-cache *",
+      "resource": "git show*",
       "effect": "allow"
     },
     {
       "action": "shell",
-      "resource": "sudo apt-get update",
+      "resource": "git rev-parse*",
       "effect": "allow"
     },
     {
       "action": "shell",
-      "resource": "sudo apt-get install *",
+      "resource": "git ls-files*",
       "effect": "allow"
     },
     {
       "action": "shell",
-      "resource": "sudo apt install *",
+      "resource": "git fetch origin*",
       "effect": "allow"
     },
     {
       "action": "shell",
-      "resource": "dpkg-buildpackage *",
+      "resource": "apt-cache policy*",
       "effect": "allow"
     },
     {
       "action": "shell",
-      "resource": "dpkg-deb *",
+      "resource": "shellcheck*",
       "effect": "allow"
     },
     {
       "action": "shell",
-      "resource": "reprepro *",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
-      "resource": "gpg *",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
-      "resource": "mkdir *",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
-      "resource": "chmod *",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
-      "resource": "cp *",
+      "resource": "dpkg-deb -c*",
       "effect": "allow"
     },
     {
@@ -98,12 +78,12 @@
     },
     {
       "action": "shell",
-      "resource": "rm -rf /*",
+      "resource": "rm -rf*",
       "effect": "deny"
     },
     {
       "action": "shell",
-      "resource": "sudo rm -rf /*",
+      "resource": "sudo rm -rf*",
       "effect": "deny"
     }
   ]

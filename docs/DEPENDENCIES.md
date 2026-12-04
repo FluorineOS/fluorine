@@ -17,7 +17,7 @@ time; `build-info.txt` records the versions that were actually installed.
 
 | Manifest | Packages | Supplies |
 | --- | --- | --- |
-| `base.list.chroot` | 26 | Kernel, systemd, NetworkManager, PipeWire, firewall, console and user tools, installer runtime libraries |
+| `base.list.chroot` | 27 | Kernel, systemd, NetworkManager, PipeWire, firewall, console and user tools, installer runtime libraries, unattended security updates |
 | `hardware.list.chroot` | 33 | Firmware, microcode, wireless, video decode, audio capture, storage, power, printing, accessibility |
 | `hyprland.list.chroot` | 25 | Hyprland and its session tools, portals, greeter, bar, launcher, file manager |
 | `installer.list.chroot` | 15 | Calamares, GRUB EFI, live-boot, LUKS, Btrfs, filesystem tools, os-prober, squashfs-tools |
@@ -38,18 +38,19 @@ it is absent, so the base manifest is its only declaration in this tree.
 
 | Source | URL | Suite | Verification |
 | --- | --- | --- | --- |
-| Debian primary | `http://deb.debian.org/debian` | `trixie` | `debian-archive-keyring`, GPG |
-| Debian backports | `http://deb.debian.org/debian` | `trixie-backports` | `debian-archive-keyring`, GPG, pinned |
+| Debian primary | `https://deb.debian.org/debian` | `trixie` | `debian-archive-keyring`, GPG |
+| Debian backports | `https://deb.debian.org/debian` | `trixie-backports` | `debian-archive-keyring`, GPG, pinned |
 | FluorineOS archive | `https://fluorineos.github.io/apt-repo` | `trixie` | Project key, `arch=amd64` |
 
-Both Debian sources use HTTP. The transport is unauthenticated, but APT verifies every
-`Release` file and package against `debian-archive-keyring`; switching to HTTPS changes
-confidentiality of package metadata, not integrity.
+All configured sources use HTTPS. APT also verifies Debian metadata against
+`debian-archive-keyring`; HTTPS protects repository requests and metadata in transit.
 
-`config/archives/backports.pref.chroot` gives the backports suite priority 900 and
-matches only the Hyprland family: `hyprland*`, `hypridle*`, `hyprlock*`, `libaquamarine*`,
-`libhypr*`, `xdg-desktop-portal-hyprland`, `wayland-protocols`, `libxkbcommon*`, and
-`libxkbregistry0`. Everything else stays on trixie. The `.binary` copies are identical
+`config/archives/backports.pref.chroot` matches the verified Debian Backports
+origin and `trixie-backports` codename at priority 100, matching Debian's
+not-automatic backports default. It applies only to the Hyprland dependency
+family: `hyprland*`, `hypridle*`, `hyprlock*`, `libaquamarine*`, `libhypr*`,
+`xdg-desktop-portal-hyprland`, `wayland-protocols`, `libxkbcommon*`, and
+`libxkbregistry0`. Everything else keeps ordinary trixie resolution. The `.binary` copies are identical
 and apply to the binary stage.
 
 ### Project archive trust

@@ -67,6 +67,81 @@ file_contains "firewall allows outbound" "${SERVICES_HOOK}" '^[[:space:]]*ufw de
 file_contains "firewall is enabled in the image" "${SERVICES_HOOK}" 'ufw --force enable'
 file_contains "mDNS is the only opened port" "${SERVICES_HOOK}" '^[[:space:]]*ufw allow 5353/udp'
 file_contains "firewall service is enabled" "${SERVICES_HOOK}" 'enable_unit ufw\.service'
+file_contains "Bluetooth is not enabled at boot" "${SERVICES_HOOK}" \
+    '^[[:space:]]*disable_unit bluetooth\.service$'
+if grep -Eq '^[[:space:]]*enable_unit bluetooth\.service$' "${SERVICES_HOOK}" 2>/dev/null; then
+    bad "Bluetooth is enabled automatically at boot"
+else
+    ok "Bluetooth remains available without automatic boot enablement"
+fi
+if grep -qx 'bluez' "${LISTS}/base.list.chroot" &&
+    grep -qx 'blueman' "${LISTS}/base.list.chroot"; then
+    ok "the user-controlled Bluetooth stack and manager remain installed"
+else
+    bad "the Bluetooth stack or manager is missing"
+fi
+
+# Security updates must be enabled without admitting ordinary distribution
+# upgrades, automatic reboots, or package removals.
+file_contains "unattended-upgrades is installed" "${LISTS}/base.list.chroot" '^unattended-upgrades$'
+PERIODIC="${REPO}/config/includes.chroot/etc/apt/apt.conf.d/20auto-upgrades"
+SECURITY_UPDATES="${REPO}/config/includes.chroot/etc/apt/apt.conf.d/99fluorine-security-updates"
+file_contains "APT refreshes package lists daily" "${PERIODIC}" \
+    '^APT::Periodic::Update-Package-Lists "1";$'
+file_contains "APT runs unattended upgrades daily" "${PERIODIC}" \
+    '^APT::Periodic::Unattended-Upgrade "1";$'
+file_contains "vendor security origins are cleared" "${SECURITY_UPDATES}" \
+    '^#clear Unattended-Upgrade::Origins-Pattern;$'
+file_contains "only Debian security is allowed" "${SECURITY_UPDATES}" \
+    'origin=Debian,codename=\$\{distro_codename\}-security,label=Debian-Security'
+file_contains "automatic reboot is disabled" "${SECURITY_UPDATES}" \
+    '^Unattended-Upgrade::Automatic-Reboot "false";$'
+file_contains "unused packages are not removed automatically" "${SECURITY_UPDATES}" \
+    '^Unattended-Upgrade::Remove-Unused-Dependencies "false";$'
+
+# The backports pin is restricted to the verified archive and package family.
+BACKPORTS="${REPO}/config/archives/backports.pref.chroot"
+file_contains "backports pin verifies origin and codename" "${BACKPORTS}" \
+    '^Pin: release o=Debian Backports,n=trixie-backports$'
+file_contains "backports keeps the not-automatic priority" "${BACKPORTS}" \
+    '^Pin-Priority: 100$'
+if cmp -s "${REPO}/config/archives/backports.pref.chroot" \
+    "${REPO}/config/archives/backports.pref.binary"; then
+    ok "backports pins match in chroot and binary stages"
+else
+    bad "backports pins differ between build stages"
+fi
+
+if jq -e 'any(.permissions[]; .action == "external_directory" and .resource == "*" and .effect == "ask")' \
+    "${REPO}/opencode.json" >/dev/null 2>&1 &&
+    jq -e 'any(.permissions[]; .action == "shell" and .resource == "*" and .effect == "ask")' \
+        "${REPO}/opencode.json" >/dev/null 2>&1 &&
+    ! jq -e 'any(.permissions[]; .action == "shell" and (.resource == "git *" or .resource == "gh *" or .resource == "gpg *") and .effect == "allow")' \
+        "${REPO}/opencode.json" >/dev/null 2>&1 &&
+    ! jq -e 'any(.permissions[]; .action == "shell" and .effect == "allow" and (.resource | test("^(git (add|branch|commit|push)|sudo apt-get update|dpkg-buildpackage)")))' \
+        "${REPO}/opencode.json" >/dev/null 2>&1; then
+    ok "OpenCode external paths and mutating shell workflows require approval"
+else
+    bad "OpenCode permissions allow broad external paths or mutating shell workflows"
+fi
+
+# Verify the project package pin in the companion keyring checkout when present.
+KEYRING_REPO=""
+for candidate in "${REPO}/../fluorine-keyring" \
+    "${REPO}/../../../fluorine-workspace/fluorine-keyring"; do
+    if [ -r "${candidate}/fluorineos.pref" ]; then
+        KEYRING_REPO="${candidate}"
+        break
+    fi
+done
+if [ -n "${KEYRING_REPO}" ]; then
+    file_contains "Fluorine packages pin to the signed origin and suite" \
+        "${KEYRING_REPO}/fluorineos.pref" '^Pin: release o=FluorineOS,n=trixie$'
+    file_contains "other origins cannot provide Fluorine package names" \
+        "${KEYRING_REPO}/fluorineos.pref" '^Pin: release o=\*$'
+else
+    printf 'SKIP  FluorineOS archive pin checks (keyring checkout not present)\n'
+fi
 
 # The live installer grant names one executable and is removed on install.
 LIVE_SUDO_HOOK="${HOOKS}/0400-live-calamares-polkit.hook.chroot"

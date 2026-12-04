@@ -250,7 +250,7 @@ if uses and all(action in text and sha in text for action, sha in set(uses)):
 
 for source in (
     "https://fluorineos.github.io/apt-repo",
-    "http://deb.debian.org/debian",
+    "https://deb.debian.org/debian",
     "debian:trixie",
     "ubuntu-24.04",
 ):
