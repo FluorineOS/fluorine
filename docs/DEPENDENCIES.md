@@ -82,7 +82,7 @@ They are installed from the local filesystem, not downloaded by APT.
 
 | Package | Version | Source repository | License |
 | --- | --- | --- | --- |
-| `fluorine-desktop` | 0.18.3 staged | `FluorineOS/fluorine-desktop` | MIT |
+| `fluorine-desktop` | 0.18.10 staged | `FluorineOS/fluorine-desktop` | MIT |
 | `fluorine-artwork` | 0.9.3 staged | `FluorineOS/fluorine-artwork` | MIT |
 | `fluorine-keyring` | 0.0.2 | `FluorineOS/fluorine-keyring` | MIT |
 

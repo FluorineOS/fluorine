@@ -88,6 +88,11 @@ can prove the final state, not that the animation was smooth.
 
 - Store captures under `.audit/` during work; they are scratch and are not
   committed.
+- The executable Phase 2 matrix and capture naming live in
+  [`tests/visual/README.md`](../tests/visual/README.md). Use
+  `bash tests/visual/compare.sh BASELINE CURRENT OUTPUT` to produce
+  `summary.tsv` and `diff-<surface>.png` for review. A pixel difference is
+  evidence, not an automatic defect; a missing surface is a hard failure.
 - Copy the final evidence set to the release evidence directory when a release
   is cut. Include the ISO checksum and package versions in the ledger.
 - Compare against the previous accepted set by surface ID, not by filename.

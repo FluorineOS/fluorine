@@ -49,8 +49,10 @@ colour is a defect, not a shortcut.
 
 Space Grotesk for chrome and application body, JetBrains Mono for terminal
 output and short machine labels. Weights are 400 and 600 only. Panel, launcher,
-and notification type is 11pt; application body is 15px (GTK 11pt). All-caps is
-reserved for short section labels and state words.
+and notification type is 11pt; application body is 15px (GTK 11pt). Notification
+body text is content, not metadata, so it uses the 11pt text role; only the
+relative timestamp may use 10pt muted type. All-caps is reserved for short
+section labels and state words.
 
 ## Icons
 

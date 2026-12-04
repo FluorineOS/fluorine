@@ -29,6 +29,11 @@ but fails these rules is still unfinished.
   where an application identity belongs.
 - Typing filters immediately. Enter launches the selection; Escape closes
   without side effects.
+- Order is Fuzzel's match quality followed by launch frequency. The launcher is
+  a search surface, not a static alphabetical application index; the best match
+  is always the first row. The OS entry is named `Settings` so an exact
+  `settings` query opens FluorineOS Settings before Qt or KDE configuration
+  tools.
 - The same surface is used for `flr-ctl`, `flr-keys`, clipboard history and the
   wallpaper/mode pickers, so one interaction model covers every menu.
 
@@ -56,6 +61,8 @@ but fails these rules is still unfinished.
 - Critical notifications do not auto-dismiss.
 - `SUPER + N` opens history and Do Not Disturb. The bar bell also opens it;
   right-click toggles DND.
+- The open panel keeps full text and control contrast even when it does not
+  hold keyboard focus. An unfocused panel is still interactive.
 - An empty panel says what the state is. It is not a blank rectangle.
 
 ## 5. Settings

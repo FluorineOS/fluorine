@@ -61,7 +61,7 @@ FluorineOS builds directly on Debian 13 (`trixie`) with Hyprland pinned from the
 
 | Package | Version | Contents |
 | --- | --- | --- |
-| `fluorine-desktop` | `0.18.3` | Hyprland configuration and `flr-*` utilities |
+| `fluorine-desktop` | `0.18.10` | Hyprland configuration and `flr-*` utilities |
 | `fluorine-artwork` | `0.9.3` | Wallpapers, icons, themes, and Calamares branding |
 | `fluorine-keyring` | `0.0.2` | Signing key and APT source definition |
 
@@ -266,6 +266,8 @@ The image is written to the repository root as
 | [Application integration](SOURCE_OF_TRUTH/APPLICATION_INTEGRATION.md) | GTK/Qt palette, tokens, icons, window rules and a new-app checklist |
 | [Desktop UX standards](SOURCE_OF_TRUTH/DESKTOP_UX_STANDARDS.md) | Shell, launcher, windows, notifications, settings and accessibility behaviour |
 | [Visual regression plan](SOURCE_OF_TRUTH/VISUAL_REGRESSION_PLAN.md) | Screenshot matrix, build/boot gates and evidence rules |
+| [UI change checklist](SOURCE_OF_TRUTH/UI_CHANGE_CHECKLIST.md) | Mandatory pre-merge checks for any new desktop surface |
+| [Phase 2 refinement](SOURCE_OF_TRUTH/PHASE2_REFINEMENT.md) | Defect register, verification evidence and remaining quality debt |
 | [Building](docs/BUILD.md) and [Contributing](docs/CONTRIBUTING.md) | Build architecture, dependencies, contribution workflow |
 
 ## License
