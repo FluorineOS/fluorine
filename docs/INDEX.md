@@ -67,6 +67,7 @@ the installer's own helpers against temporary directory trees.
 | [PERFORMANCE.md](PERFORMANCE.md) | Boot path, services, memory, power policy, measurement method |
 | [QA_MATRIX.md](QA_MATRIX.md) | Generated coverage of every test in the plan |
 | [VALIDATION_AUDIT.md](VALIDATION_AUDIT.md) | Pre-validation findings, static suite results, and the release checklist |
+| [AUDIT_REPORT.md](AUDIT_REPORT.md) | Final independent cross-repository audit report and finding classifications |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Repository map, code standards, tests, commit format, review expectations |
 
 ## Keeping documentation true
