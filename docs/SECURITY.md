@@ -117,6 +117,10 @@ what, and what is redacted before it is written.
 - NetworkManager randomises the MAC address while scanning for networks
   (upstream default since 1.4), but keeps the hardware address for connections,
   because cloning it breaks captive portals, DHCP reservations, and 802.1X.
+- Clipboard persistence stores plain-text selections in the user's
+  `~/.local/share/clipman.json`; the separate `cliphist` history also persists
+  copied content. Do not copy secrets you do not want stored, and use
+  `clipman clear --all` and `cliphist wipe` to clear the histories.
 
 ### Session locking
 
@@ -159,6 +163,7 @@ source, the key fingerprint, the CI actions, and these residual risks.
 | Presentation mode | Lock-on-sleep is off while presenting | Do not leave the machine unattended in that mode |
 | Greeter remembers the last user | The username is visible at the login screen | Delete `/var/lib/tuigreet/lastuser` or drop `--remember` |
 | Unattended installer log | The log records the chosen hostname and username | It holds no credentials after redaction |
+| Clipboard history is stored locally | Plain-text selections persist in the user's home directory, including after the source application exits | Avoid copying secrets; clear with `clipman clear --all` and `cliphist wipe` |
 
 `unattended-upgrades` is configured for the Debian security suite only. The
 explicit allowlist replaces Debian's broader defaults, and automatic reboot and

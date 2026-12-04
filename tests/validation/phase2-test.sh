@@ -134,6 +134,28 @@ run_parser() {
     bash -c 'source "$1"; shift; "$@"' _ "${LIB_VERSION}" "$@"
 }
 
+gpu_case() {
+    local host=$1
+    local gl=$2
+    local vnc=$3
+
+    bash -c '
+        source "$1"
+        if [ "$2" = "wsl" ]; then
+            flr_is_wsl() { return 0; }
+        else
+            flr_is_wsl() { return 1; }
+        fi
+        if [ "$3" = "unset" ]; then
+            unset FLUORINEOS_QEMU_GL
+        else
+            FLUORINEOS_QEMU_GL="$3"
+        fi
+        flr_build_gpu_args "$4"
+        printf "%s|%s\n" "${FLR_GPU_MODE}" "${FLR_GPU_ARGS[*]}"
+    ' _ "${LIB_COMMON}" "${host}" "${gl}" "${vnc}"
+}
+
 make_root() {
     local root=$1
 
@@ -222,6 +244,38 @@ main() {
     local target=""
 
     mkdir -p "${fakebin}" "${fakeqemu}"
+
+    local gpu_args=""
+    if gpu_args=$(gpu_case native unset "") &&
+        [ "${gpu_args}" = "gtk|-vga none -device virtio-vga -display gtk" ]; then
+        ok "qemu-defaults-to-non-gl"
+    else
+        bad "qemu-defaults-to-non-gl (got '${gpu_args}')"
+    fi
+
+    if gpu_args=$(gpu_case native 1 "") &&
+        [ "${gpu_args}" = "gtk-gl|-vga none -device virtio-vga-gl -display gtk,gl=on" ]; then
+        ok "qemu-gl-is-explicit-opt-in"
+    else
+        bad "qemu-gl-is-explicit-opt-in (got '${gpu_args}')"
+    fi
+
+    if gpu_args=$(gpu_case wsl unset "") &&
+        [ "${gpu_args}" = "gtk-wsl|-vga none -device virtio-vga -display gtk" ]; then
+        ok "qemu-wslg-uses-non-gl-display"
+    else
+        bad "qemu-wslg-uses-non-gl-display (got '${gpu_args}')"
+    fi
+
+    expect_status 1 qemu-refuses-gl-under-wsl bash -c \
+        "source \"\$1\"; flr_is_wsl() { return 0; }; FLUORINEOS_QEMU_GL=1; flr_build_gpu_args" \
+        _ "${LIB_COMMON}"
+    expect_status 1 qemu-refuses-gl-with-vnc bash -c \
+        "source \"\$1\"; flr_is_wsl() { return 1; }; FLUORINEOS_QEMU_GL=1; flr_build_gpu_args 0" \
+        _ "${LIB_COMMON}"
+    not_contains "README avoids GL as the default display" "${REPO}/README.md" 'gtk,gl=on'
+    contains "README documents optional GL" "${REPO}/README.md" 'FLUORINEOS_QEMU_GL=1'
+
     for tool in bash jq awk grep sed head date mktemp dirname basename realpath stat cat \
         sha256sum rm rmdir mkdir touch sort tr cut cp unsquashfs; do
         target=$(command -v "${tool}" 2>/dev/null) || continue

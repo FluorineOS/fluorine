@@ -55,7 +55,11 @@ Options:
 Environment:
   FLUORINEOS_ISO, FLUORINEOS_ISO_SHA256_FILE, FLUORINEOS_EVIDENCE_DIR,
   FLUORINEOS_SERIAL_SOCKET, FLUORINEOS_VNC, FLUORINEOS_VM_MEMORY,
-  FLUORINEOS_VM_CPUS
+  FLUORINEOS_VM_CPUS, FLUORINEOS_QEMU_GL
+
+The GTK display defaults to no 3D acceleration. FLUORINEOS_QEMU_GL=1 opts
+into GTK OpenGL on a supported native Linux host; it is refused under WSLg
+and cannot be combined with VNC.
 
 Without --iso, the launcher reads VERSION and accepts only one matching
 live-build output, including the doubled-architecture .hybrid.iso name.

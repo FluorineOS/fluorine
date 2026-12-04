@@ -10,6 +10,7 @@ main() {
 # FluorineOS zramswap defaults
 ALGO=zstd
 PERCENT=50
+PRIORITY=100
 EOF
     chmod 0644 /etc/default/zramswap
 }

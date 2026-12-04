@@ -23,3 +23,11 @@ gvfs
 gvfs-backends
 tumbler
 mesa-utils
+fcitx5
+fcitx5-frontend-all
+fcitx5-config-qt
+fcitx5-chinese-addons
+fcitx5-mozc
+fcitx5-hangul
+wf-recorder
+clipman

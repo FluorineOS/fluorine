@@ -581,8 +581,23 @@ flr_detect_environment() {
 
 flr_build_gpu_args() {
     local vnc=${1:-}
+    local gl=${FLUORINEOS_QEMU_GL:-0}
 
     FLR_GPU_ARGS=()
+
+    case "${gl}" in
+        0) ;;
+        1)
+            [ -z "${vnc}" ] ||
+                flr_die "FLUORINEOS_QEMU_GL cannot be used with VNC"
+            if flr_is_wsl; then
+                flr_die "FLUORINEOS_QEMU_GL is not supported under WSLg; use the default display"
+            fi
+            ;;
+        *)
+            flr_die "FLUORINEOS_QEMU_GL must be 0 or 1"
+            ;;
+    esac
 
     if [ -n "${vnc}" ]; then
         [[ "${vnc}" =~ ^[0-9]+$ ]] ||
@@ -594,10 +609,14 @@ flr_build_gpu_args() {
         FLR_GPU_ARGS=(-vga none -device virtio-vga -display gtk)
         FLR_GPU_DESC="virtio-vga without 3D acceleration (WSL2)"
         FLR_GPU_MODE="gtk-wsl"
-    else
+    elif [ "${gl}" -eq 1 ]; then
         FLR_GPU_ARGS=(-vga none -device virtio-vga-gl -display "gtk,gl=on")
         FLR_GPU_DESC="virtio-vga-gl with 3D acceleration"
         FLR_GPU_MODE="gtk-gl"
+    else
+        FLR_GPU_ARGS=(-vga none -device virtio-vga -display gtk)
+        FLR_GPU_DESC="virtio-vga without 3D acceleration"
+        FLR_GPU_MODE="gtk"
     fi
 }
 

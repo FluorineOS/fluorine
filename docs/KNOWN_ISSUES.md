@@ -34,7 +34,8 @@ If a problem is missing here, report it with the template in
 | No office, image, or video editor | Design limit | The role is left to the user through `flr-store` | [DESKTOP](DESKTOP.md) |
 | Presentation mode disables lock-on-sleep | Design limit | A resumed session is unlocked while the mode is active | [SECURITY](SECURITY.md) |
 | Greeter remembers the last user | Design limit | The previous account name is visible at the login screen | [SECURITY](SECURITY.md) |
-| No input method | Design limit | `fcitx5`/`ibus` must be installed and started by the user | [HARDWARE](HARDWARE.md) |
+| Fcitx5 does not start by default | Design limit | CJK fonts and input engines are installed; create `~/.config/fluorine/enable-fcitx5` to start the input method at login | [HARDWARE](HARDWARE.md) |
+| Hardware paths are unvalidated | Unvalidated | Vulkan and CJK input have static coverage only; screen recording has stub tests but no Wayland-session run, and battery detection has no target-hardware run | [HARDWARE](HARDWARE.md), [compatibility matrix](HARDWARE_COMPATIBILITY.md) |
 
 ## Hardware
 

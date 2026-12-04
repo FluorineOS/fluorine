@@ -35,7 +35,7 @@ still read.
 
 | Run | Memory | vCPUs | Storage | Network | Display |
 | --- | --- | --- | --- | --- | --- |
-| Live launcher | 4096 MiB | 4 | ISO as read-only CD-ROM; no writable disk | user-mode NAT, virtio NIC | virtio-vga with 3D when available, GTK without 3D under WSL2, or VNC on loopback |
+| Live launcher | 4096 MiB | 4 | ISO as read-only CD-ROM; no writable disk | user-mode NAT, virtio NIC | GTK with virtio-vga and no 3D by default, or VNC on loopback |
 | Install launcher | 4096 MiB | 4 | one QCOW2 disk, 25 GiB by default, virtio-blk | user-mode NAT, virtio NIC | same as live |
 | Boot gate, firmware | 2048 MiB | 2 | ISO as read-only CD-ROM | none | headless `virtio-vga` |
 | Boot gate, live | 2048 MiB | 2 | ISO as read-only CD-ROM; direct kernel and initrd | none | headless `virtio-vga` |
@@ -45,6 +45,10 @@ Override the launcher resources with `--memory MB` and `--cpus N` or
 `--memory` and `--cpus`. The disk size comes from `--disk-size` or
 `FLUORINEOS_DISK_SIZE` and accepts an integer with a `K`, `M`, `G`, `T`, or `P`
 suffix.
+
+GTK OpenGL is an explicit opt-in via `FLUORINEOS_QEMU_GL=1` on a native Linux
+host that supports it. The launchers refuse that option under WSLg or with
+VNC; the default remains non-GL.
 
 Under KVM the CPU model is `host`, so two hosts with different CPUs are not
 bit-identical environments and must be recorded separately. Under TCG the run

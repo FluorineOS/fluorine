@@ -61,6 +61,7 @@ rfkill
 mesa-va-drivers
 intel-media-va-driver
 vainfo
+mesa-vulkan-drivers
 
 # Audio and capture. pipewire-alsa gives ALSA-only applications a path into
 # PipeWire instead of a dead device, and v4l-utils is the webcam control and

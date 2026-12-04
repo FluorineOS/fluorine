@@ -110,8 +110,11 @@ design decision or already the cheap option.
   a hidden menu would hide other operating systems. The three seconds buy a
   visible, navigable menu.
 - **zram at 50 % with zstd.** `zramswap.service` is a one-shot unit: it sets up
-  the device and exits, so there is no resident process. zstd was chosen for
-  compression ratio over lz4's speed; the setup cost is paid once at boot.
+  the device and exits, so there is no resident process. Its priority is 100,
+  above the installer's disk swap default, and `vm.swappiness=180` prefers
+  compressed RAM while still allowing disk swap under pressure. No second
+  zram manager or swap policy is configured. zstd was chosen for compression
+  ratio over lz4's speed; the setup cost is paid once at boot.
 - **Blur only on layer surfaces.** `decoration.blur` is enabled for Waybar,
   Fuzzel, and SwayNC panels and disabled for window surfaces, which is the
   design system's rule. Removing it would change the look, not fix a cost.

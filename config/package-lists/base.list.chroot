@@ -32,6 +32,7 @@ fastfetch
 fonts-jetbrains-mono
 fonts-inter
 fonts-noto-color-emoji
+fonts-noto-cjk
 
 # Installer runtime dependencies, declared rather than inherited transitively.
 #   locales              localecfg runs locale-gen for the chosen locale and is

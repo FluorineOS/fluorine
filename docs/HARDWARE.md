@@ -35,6 +35,7 @@ The firmware and integration packages live in
 | Regulatory data | `wireless-regdb` | Country-correct channels and transmit power |
 | Wi-Fi supplicant | `wpasupplicant`, `iw`, `rfkill` | NetworkManager backend plus inspection tools |
 | Video decode | `mesa-va-drivers`, `intel-media-va-driver`, `vainfo` | VA-API for AMD and Intel Gen8+ |
+| Vulkan | `mesa-vulkan-drivers` | Mesa Vulkan ICDs where the GPU and driver combination is supported |
 | Removable storage | `udisks2`, `exfatprogs` | Thunar volume manager, exFAT formatting |
 | Power | `power-profiles-daemon`, `upower`, `brightness-udev` | Platform profiles, battery reporting, unprivileged backlight |
 | Hybrid graphics | `switcheroo-control` | D-Bus query of available GPUs |
@@ -58,7 +59,7 @@ GPU and radio family is named explicitly in the package list.
 | Intel and AMD firmware | kernel blobs | Proprietary, redistributable | Yes |
 | Intel VA-API | `intel-media-va-driver` | Free | Yes |
 | Mesa VA-API | `mesa-va-drivers` | Free | Yes |
-| Vulkan | `mesa-vulkan-drivers` | Free | No, manual |
+| Vulkan | `mesa-vulkan-drivers` | Free | Yes, Mesa; device coverage varies |
 
 Firmware blobs are redistributable but not open source. They are included only
 where a free driver needs a blob to bring the device up at all. The proprietary
@@ -116,7 +117,8 @@ the kernel thermal governor already does, and on several platforms it fights
 
 NetworkManager owns Wi-Fi and Ethernet, and `nmcli`, `nmtui`, and `flr-ctl` are
 the three front ends. Bluetooth runs on `bluez` with `blueman` as the panel and
-PipeWire as the audio backend, so A2DP and HSP/HFP both work. Wi-Fi hotspots
+PipeWire as the audio backend, so A2DP and HSP/HFP both work. The service is
+not enabled at boot; the user's Bluetooth action starts it on demand. Wi-Fi hotspots
 are NetworkManager's access point mode; whether a given card can run one
 depends on the driver, and `nmcli device wifi hotspot` reports the failure when
 it cannot.
@@ -135,7 +137,9 @@ Audio and microphones are PipeWire with WirePlumber, and `pavucontrol` and
 IPP over CUPS, so any printer that advertises IPP Everywhere or AirPrint works;
 printers that need a vendor driver need that driver installed by hand. Game
 controllers appear as `evdev`/`joydev` devices and work in applications that
-read them; no remapping daemon ships. Storage devices, including exFAT and
+read them; no remapping daemon ships. `wf-recorder` is provided for Wayland
+screen recordings through the `SUPER+SHIFT+R` shortcut; choose a region, and
+press `Ctrl+C` in its Kitty window to finish. Storage devices, including exFAT and
 NTFS volumes, mount through `udisks2` in Thunar, with in-kernel `exfat` and
 `ntfs3` doing the filesystem work.
 
@@ -145,10 +149,12 @@ The keyboard layout is chosen in the installer and written to
 `/etc/default/keyboard`; `hyprland.lua` reads the same layout for the session.
 Pointer and touchpad behaviour is configured through the Hyprland `input`
 block rather than a separate `libinput` daemon. Three-finger horizontal swipe
-switches workspaces. Input methods are not installed: a user who needs one
-installs `fcitx5` or `ibus` and starts it from `hyprland.lua`. Accessibility
-devices work through `orca` and AT-SPI; a braille display needs `brltty`,
-which is not installed.
+switches workspaces. Noto CJK fonts and Fcitx5 with Chinese, Japanese, and
+Korean engines are installed. The input-method daemon is opt-in: create
+`~/.config/fluorine/enable-fcitx5`, then log out and back in; choose an engine
+from Fcitx5 Configuration. Removing the file disables the daemon at the next
+login. Accessibility devices work through `orca` and AT-SPI; a braille display
+needs `brltty`, which is not installed.
 
 ## Not installed on purpose
 
@@ -156,12 +162,10 @@ which is not installed.
 | --- | --- | --- |
 | `nvidia-driver` | Proprietary, out of tree, unsigned for Secure Boot | Add `non-free` to the Debian source, then `sudo apt install linux-headers-amd64 nvidia-driver` |
 | `nvidia-detect` | Only useful before choosing a driver | `sudo apt install nvidia-detect` from `non-free` |
-| `mesa-vulkan-drivers` | Only needed by Vulkan applications | `sudo apt install mesa-vulkan-drivers` |
 | `i965-va-driver` | Intel graphics older than Gen8 only | `sudo apt install i965-va-driver` |
 | `tlp` | Conflicts with `power-profiles-daemon` | Remove the daemon first |
 | `thermald` | Intel-only, duplicates the kernel governor | `sudo apt install thermald` |
 | `fwupd` | Adds a daemon and a refresh timer | `sudo apt install fwupd` |
-| `fcitx5`, `ibus` | Input methods are a user choice | Install and add the `exec-once` line |
 | `brltty` | Braille support is device-specific | `sudo apt install brltty` |
 | `firmware-qcom-soc` | arm64 SoCs only, image is `amd64` | Not applicable |
 
@@ -206,6 +210,9 @@ must be run on real machines before any compatibility claim is published.
 | --- | --- | --- |
 | Intel graphics | `flr-doctor` reports a hardware renderer; `vainfo` lists H.264 and HEVC decode | Intel Gen9 through Gen14 laptop |
 | AMD graphics | Same, plus `amdgpu` loaded instead of `radeon` fallback | AMD APU and a discrete card |
+| Vulkan | `vulkaninfo --summary` lists the Mesa driver and physical device | Intel or AMD GPU with a Mesa Vulkan ICD |
+| CJK input | Select Chinese, Japanese, and Korean engines in Fcitx5 and type in GTK, Qt, and Electron apps | One laptop or VM per engine |
+| Screen recording | Start the region shortcut, record, stop with Ctrl+C, and inspect the saved MP4 | Wayland session |
 | NVIDIA nouveau | Display output, 2D, suspend and resume | Turing or newer card |
 | NVIDIA proprietary | Install the driver, add `nvidia_drm.modeset=1`, confirm a Wayland session | Same card |
 | Hybrid graphics | `DRI_PRIME=1` renders on the discrete GPU; both GPUs enumerated | Laptop with iGPU and dGPU |

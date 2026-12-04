@@ -127,6 +127,7 @@ Default shortcuts are bound in `~/.config/hypr/hyprland.lua`:
 | --- | --- |
 | `SUPER + C` | Pick an entry from clipboard history |
 | `SUPER + Shift + S` | Capture an interactive area (`flr-shot`) |
+| `SUPER + Shift + R` | Record a screen region (`flr-record` in Kitty; Ctrl+C stops) |
 | `SUPER + Shift + N` | Cycle the display shader |
 | `SUPER + W` | Open the wallpaper picker (`flr-wall`) |
 | `SUPER + /` | Display keybindings (`flr-keys`) |
@@ -189,12 +190,18 @@ qemu-system-x86_64 \
   -m 4G \
   -smp 4 \
   -bios /usr/share/ovmf/OVMF.fd \
-  -vga virtio \
-  -display gtk,gl=on \
+  -vga none \
+  -device virtio-vga \
+  -display gtk \
   -cdrom FluorineOS-0.3.0-amd64.iso
 ```
 
-For software rendering fallback without KVM acceleration:
+The GTK display uses no 3D acceleration by default, including under WSLg.
+On a native Linux host with working GTK OpenGL, the launch scripts can opt in
+with `FLUORINEOS_QEMU_GL=1`; that option is refused under WSLg.
+
+For the operating system's explicit software-rendering recovery path, boot
+the VM and select **FluorineOS (Safe Graphics / VM Software Render)**:
 
 ```sh
 qemu-system-x86_64 \
@@ -202,6 +209,7 @@ qemu-system-x86_64 \
   -smp 4 \
   -bios /usr/share/ovmf/OVMF.fd \
   -vga std \
+  -display gtk \
   -cdrom FluorineOS-0.3.0-amd64.iso
 ```
 

@@ -64,7 +64,11 @@ Environment:
   FLUORINEOS_ISO, FLUORINEOS_ISO_SHA256_FILE, FLUORINEOS_EVIDENCE_DIR,
   FLUORINEOS_SERIAL_SOCKET, FLUORINEOS_VNC, FLUORINEOS_DISK_IMAGE,
   FLUORINEOS_VARS_IMAGE, FLUORINEOS_DISK_SIZE, FLUORINEOS_VM_MEMORY,
-  FLUORINEOS_VM_CPUS
+  FLUORINEOS_VM_CPUS, FLUORINEOS_QEMU_GL
+
+The GTK display defaults to no 3D acceleration. FLUORINEOS_QEMU_GL=1 opts
+into GTK OpenGL on a supported native Linux host; it is refused under WSLg
+and cannot be combined with VNC.
 
 Disk images must be under the evidence directory. Existing images require
 --reuse-disk; --boot-disk implies reuse. Block devices, symlinks, backing
