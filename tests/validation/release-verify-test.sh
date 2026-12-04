@@ -39,7 +39,7 @@ make_release() {
     local content=${2:-"synthetic image payload"}
     mkdir -p "${dir}"
     printf '%s\n' "${content}" >"${dir}/${ISO}"
-    printf 'fluorine_version=%s\ngit_commit=0123456789abcdef0123456789abcdef01234567\ngit_dirty=no\nstaged_packages=fluorine-desktop=0.16.4\n' \
+    printf 'fluorine_version=%s\ngit_commit=0123456789abcdef0123456789abcdef01234567\ngit_dirty=no\nstaged_packages=fluorine-desktop=0.17.3 fluorine-artwork=0.8.4 fluorine-keyring=0.0.2\n' \
         "${VERSION}" >"${dir}/build-info.txt"
     bash "${VERIFY}" generate --dir "${dir}" --version "${VERSION}" >/dev/null 2>&1 || true
 }
