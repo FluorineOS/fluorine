@@ -75,5 +75,4 @@ for:
 - text that changed size, weight or wrap.
 
 A diff caused by new copy, a disclosed upstream difference, or an intentional
-window-size change is accepted with a note in
-[`SOURCE_OF_TRUTH/PHASE2_REFINEMENT.md`](../../SOURCE_OF_TRUTH/PHASE2_REFINEMENT.md).
+window-size change is accepted with a documented rationale in the commit.

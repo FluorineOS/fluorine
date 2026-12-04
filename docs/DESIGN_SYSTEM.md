@@ -2,8 +2,8 @@
 
 FluorineOS has one visual language for the session, the shell, and the
 applications shipped with the image. This page is the short reference; the
-canonical, component-by-component specification lives in
-[`fluorine-desktop/SOURCE_OF_TRUTH/DESIGN_SYSTEM.md`](https://github.com/FluorineOS/fluorine-desktop/blob/main/SOURCE_OF_TRUTH/DESIGN_SYSTEM.md).
+canonical token and contract checks live in `fluorine-artwork` and
+`fluorine-desktop`.
 
 ## Tokens
 
@@ -119,8 +119,7 @@ addition to colour. The 2px ring is the GTK and notification-panel standard; a
 Motion uses four durations: 90ms press feedback, 120ms hover, 150ms surfaces
 and 180ms windows. Both curves are monotonic ease-out; nothing bounces or
 overshoots. Reduced motion disables Hyprland animation, GTK transitions (GTK 3
-and 4, including Waybar and SwayNC CSS) and the SwayNC slide. The full contract
-is [`SOURCE_OF_TRUTH/MOTION_AND_INTERACTION.md`](../SOURCE_OF_TRUTH/MOTION_AND_INTERACTION.md).
+and 4, including Waybar and SwayNC CSS) and the SwayNC slide.
 
 ## Verifying a change
 
@@ -136,6 +135,4 @@ These check icon names and stroke rules, GTK/Qt settings, the shared token
 layer, bar and launcher geometry, the application type scale, window-rule
 sizes, colours, motion defaults, and desktop entries. They do not render GTK or
 Waybar; a booted ISO is still required before claiming a visual change is
-verified. See the [visual regression plan](../SOURCE_OF_TRUTH/VISUAL_REGRESSION_PLAN.md)
-for the capture matrix, and the [experience audit](../SOURCE_OF_TRUTH/EXPERIENCE_AUDIT.md)
-for what remains open.
+verified.

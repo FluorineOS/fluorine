@@ -41,9 +41,6 @@ Read directly:
 - `config/package-lists/*.list.chroot`
 - `config/hooks/normal/*.hook.chroot`
 - `auto/config` (live boot and Secure Boot flags)
-- `SOURCE_OF_TRUTH/PROJECT_CONTEXT.md`,
-  `SOURCE_OF_TRUTH/ARCHITECTURE_GOTCHAS.md`,
-  `SOURCE_OF_TRUTH/BUILD_STATUS.md`
 - `docs/INSTALLER.md`, `docs/VALIDATION_AUDIT.md`, `docs/KNOWN_ISSUES.md`
 - `tests/validation/phase4-test.sh`
 

@@ -34,13 +34,6 @@ the installer's own helpers against temporary directory trees.
 | [DESKTOP.md](DESKTOP.md) | One application per role, MIME defaults, first login, deliberate omissions |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Colour, type, icon, spacing, state and window contracts for the desktop |
 | [DESKTOP_VISUAL_VALIDATION.md](DESKTOP_VISUAL_VALIDATION.md) | Booted-image evidence for the launcher, GTK3/Thunar and icon-family fixes, with remaining defects |
-| [../SOURCE_OF_TRUTH/EXPERIENCE_AUDIT.md](../SOURCE_OF_TRUTH/EXPERIENCE_AUDIT.md) | Product-experience audit: findings, root causes, fixes and remaining debt |
-| [../SOURCE_OF_TRUTH/MOTION_AND_INTERACTION.md](../SOURCE_OF_TRUTH/MOTION_AND_INTERACTION.md) | Motion scale, easing, reduced-motion contract and interaction states |
-| [../SOURCE_OF_TRUTH/APPLICATION_INTEGRATION.md](../SOURCE_OF_TRUTH/APPLICATION_INTEGRATION.md) | GTK/Qt integration, the token loader, icons, windows and a new-app checklist |
-| [../SOURCE_OF_TRUTH/DESKTOP_UX_STANDARDS.md](../SOURCE_OF_TRUTH/DESKTOP_UX_STANDARDS.md) | Shell, launcher, windows, notifications, settings, onboarding and accessibility behaviour |
-| [../SOURCE_OF_TRUTH/VISUAL_REGRESSION_PLAN.md](../SOURCE_OF_TRUTH/VISUAL_REGRESSION_PLAN.md) | Screenshot matrix, build/boot gates, pass criteria and evidence rules |
-| [../SOURCE_OF_TRUTH/UI_CHANGE_CHECKLIST.md](../SOURCE_OF_TRUTH/UI_CHANGE_CHECKLIST.md) | Mandatory pre-merge checklist for a new desktop surface or application |
-| [../SOURCE_OF_TRUTH/PHASE2_REFINEMENT.md](../SOURCE_OF_TRUTH/PHASE2_REFINEMENT.md) | Phase 2 defect register, verification evidence and remaining quality debt |
 | [SETTINGS.md](SETTINGS.md) | Every configuration surface, the component behind it, and what it cannot do |
 | [CUSTOMIZATION.md](CUSTOMIZATION.md) | Default, user, generated, and system files; the override layer; upgrade and merge workflow |
 | [UPGRADES.md](UPGRADES.md) | Upgrade ownership, configuration validation, compatibility boundaries, and release migration rules |

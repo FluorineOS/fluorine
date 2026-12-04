@@ -268,14 +268,6 @@ The image is written to the repository root as
 | [Dependencies](docs/DEPENDENCIES.md) | Packages, APT sources, signing key, CI actions, licensing, supply-chain risks |
 | [Security policy](SECURITY.md) | How to report a vulnerability privately |
 | [Documentation index](docs/INDEX.md) | Every document in the tree |
-| [Source of truth](SOURCE_OF_TRUTH/PROJECT_CONTEXT.md) | Project context, design invariants, architecture gotchas, build status, and the visual test plan |
-| [Experience audit](SOURCE_OF_TRUTH/EXPERIENCE_AUDIT.md) | Findings, root causes, fixes and the remaining product-quality debt |
-| [Motion and interaction](SOURCE_OF_TRUTH/MOTION_AND_INTERACTION.md) | Timing scale, easing, reduced motion and interaction states |
-| [Application integration](SOURCE_OF_TRUTH/APPLICATION_INTEGRATION.md) | GTK/Qt palette, tokens, icons, window rules and a new-app checklist |
-| [Desktop UX standards](SOURCE_OF_TRUTH/DESKTOP_UX_STANDARDS.md) | Shell, launcher, windows, notifications, settings and accessibility behaviour |
-| [Visual regression plan](SOURCE_OF_TRUTH/VISUAL_REGRESSION_PLAN.md) | Screenshot matrix, build/boot gates and evidence rules |
-| [UI change checklist](SOURCE_OF_TRUTH/UI_CHANGE_CHECKLIST.md) | Mandatory pre-merge checks for any new desktop surface |
-| [Phase 2 refinement](SOURCE_OF_TRUTH/PHASE2_REFINEMENT.md) | Defect register, verification evidence and remaining quality debt |
 | [Building](docs/BUILD.md) and [Contributing](docs/CONTRIBUTING.md) | Build architecture, dependencies, contribution workflow |
 
 ## License

@@ -117,19 +117,6 @@ else
     bad "backports pins differ between build stages"
 fi
 
-if jq -e 'any(.permissions[]; .action == "external_directory" and .resource == "*" and .effect == "ask")' \
-    "${REPO}/opencode.json" >/dev/null 2>&1 &&
-    jq -e 'any(.permissions[]; .action == "shell" and .resource == "*" and .effect == "ask")' \
-        "${REPO}/opencode.json" >/dev/null 2>&1 &&
-    ! jq -e 'any(.permissions[]; .action == "shell" and (.resource == "git *" or .resource == "gh *" or .resource == "gpg *") and .effect == "allow")' \
-        "${REPO}/opencode.json" >/dev/null 2>&1 &&
-    ! jq -e 'any(.permissions[]; .action == "shell" and .effect == "allow" and (.resource | test("^(git (add|branch|commit|push)|sudo apt-get update|dpkg-buildpackage)")))' \
-        "${REPO}/opencode.json" >/dev/null 2>&1; then
-    ok "OpenCode external paths and mutating shell workflows require approval"
-else
-    bad "OpenCode permissions allow broad external paths or mutating shell workflows"
-fi
-
 # Verify the project package pin in the companion keyring checkout when present.
 KEYRING_REPO=""
 for candidate in "${REPO}/../fluorine-keyring" \

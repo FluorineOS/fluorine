@@ -26,9 +26,8 @@ contracts), and `TEST_PLAN.md` (runtime test procedures).
 
 QEMU evidence is limited to virtual devices. It does not transfer to physical
 GPUs, radios, audio codecs, touchpads, or firmware loading, and it does not
-describe the current unbuilt tree. The QEMU results are recorded in the local,
-gitignored `SOURCE_OF_TRUTH/BUILD_STATUS.md`; no log bundle is committed, so
-they are historical notes rather than an archived test ledger.
+describe the current unbuilt tree. No QEMU log bundle is committed, so
+past VM results are historical notes rather than an archived test ledger.
 
 ## Kernel and boot configuration
 
