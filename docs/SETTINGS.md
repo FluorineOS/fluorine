@@ -37,7 +37,7 @@ equivalent write the same state; nothing in `flr-settings` reimplements a subsys
 | Identity and links | Settings > System | `VERSION_ID`, `VERSION_CODENAME`, `hyprctl version` or the package, `dpkg --print-architecture`, documentation and issue URLs |
 
 `flr-settings` opens with `SUPER + comma`, is the Settings entry in `flr-ctl`
-(`SUPER + Escape`), and floats at 880x600. Waybar modules open the same tools:
+(`SUPER + Escape`), and floats at 880x720. Waybar modules open the same tools:
 audio opens `pavucontrol`, network opens `nmtui`, Bluetooth opens `flr-bt`, SYS
 opens `flr-ctl`, and the power badge cycles the profile.
 

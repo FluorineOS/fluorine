@@ -96,7 +96,7 @@ GTK 3 variant is required because Thunar ignored the dark preference alone.
   confirmations and the unread dot.
 - **Applications:** 48px carbon header, 210px sidebar, 16px page padding,
   carbon panels with 1.5px hairlines, square controls, and lime only for the
-  selected row and primary action. Default floating sizes: Settings 880x600,
+  selected row and primary action. Default floating sizes: Settings 880x720,
   Store 980x680, Sync 920x620.
 
 ## States
