@@ -163,14 +163,14 @@ Package: fluorine-desktop
 Status: install ok installed
 Priority: optional
 Architecture: all
-Version: 0.15.1
+Version: 0.17.3
 Description: fixture
 
 Package: fluorine-artwork
 Status: install ok installed
 Priority: optional
 Architecture: all
-Version: 0.8.0
+Version: 0.8.4
 Description: fixture
 
 Package: fluorine-keyring
@@ -293,12 +293,12 @@ EOF
 
     cat > "${expected_ok}" <<'EOF'
 # Component versions recorded for this run.
-fluorine-desktop 0.15.1
-fluorine-artwork = 0.8.0
+fluorine-desktop 0.17.3
+fluorine-artwork = 0.8.4
 fluorine-keyring 0.0.2
 EOF
     cat > "${expected_bad}" <<'EOF'
-fluorine-desktop 0.8.0
+    fluorine-desktop 9.9.9
 EOF
     cat > "${pvd}" <<'EOF'
 Volume Id    : FLUORINEOS_0_4_0
@@ -322,9 +322,9 @@ EOF
     parser_expect parse-branding-short-version 0.4.0 \
         run_parser flr_version_from_branding \
         "${root}/usr/share/calamares/branding/fluorineos/branding.desc" shortVersion
-    parser_expect parse-package-line 0.15.1 \
-        run_parser flr_version_from_package_line $'fluorine-desktop\t0.15.1' fluorine-desktop
-    parser_expect parse-expected-file 0.15.1 \
+    parser_expect parse-package-line 0.17.3 \
+        run_parser flr_version_from_package_line $'fluorine-desktop\t0.17.3' fluorine-desktop
+    parser_expect parse-expected-file 0.17.3 \
         run_parser flr_expected_version_from_file "${expected_ok}" fluorine-desktop
     parser_expect parse-pvd-field FLUORINEOS_0_4_0 \
         run_parser flr_pvd_field "${pvd}" 'Volume Id'
@@ -340,11 +340,11 @@ EOF
     # The inspector uses dpkg-query for filesystem-root mode and the tab-separated
     # inventory for ISO mode; both parsers are exercised here.
     cat > "${TMP}/packages.tsv" <<'EOF'
-fluorine-desktop	0.15.1
-fluorine-artwork	0.8.0
+fluorine-desktop	0.17.3
+fluorine-artwork	0.8.4
 fluorine-keyring	0.0.2
 EOF
-    parser_expect parse-packages-inventory 0.15.1 \
+    parser_expect parse-packages-inventory 0.17.3 \
         run_parser flr_version_from_packages_file "${TMP}/packages.tsv" fluorine-desktop
     parser_expect parse-dpkg-status 0.0.2 \
         run_parser flr_version_from_dpkg_status "${root}/var/lib/dpkg/status" fluorine-keyring
@@ -356,7 +356,7 @@ EOF
     jq_true inspect-root-no-discrepancies "${TMP}/inspect-root-pass.out" \
         '(.discrepancies | length) == 0'
     jq_true inspect-root-independent-recorded "${TMP}/inspect-root-pass.out" \
-        '[.independent_packages[] | select(.package == "fluorine-desktop" and .version == "0.15.1" and .status == "RECORDED")] | length == 1'
+        '[.independent_packages[] | select(.package == "fluorine-desktop" and .version == "0.17.3" and .status == "RECORDED")] | length == 1'
     jq_true inspect-root-extra-recorded "${TMP}/inspect-root-pass.out" \
         '[.independent_packages[] | select(.package == "fluorine-extra" and .version == "1.2.3")] | length == 1'
 
@@ -372,7 +372,7 @@ EOF
     jq_true inspect-expected-mismatch-result "${TMP}/inspect-expected-mismatch.out" \
         '.result == "FAIL"'
     jq_true inspect-expected-mismatch-detail "${TMP}/inspect-expected-mismatch.out" \
-        '[.discrepancies[] | select(.id == "package:fluorine-desktop" and .expected == "0.8.0")] | length == 1'
+        '[.discrepancies[] | select(.id == "package:fluorine-desktop" and .expected == "9.9.9")] | length == 1'
 
     expect_status 1 inspect-issue-mismatch \
         bash "${INSPECT}" --root "${root_mismatch}" --expected-version 0.4.0 --json
