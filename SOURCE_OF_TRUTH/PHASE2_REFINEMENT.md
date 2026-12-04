@@ -118,7 +118,7 @@ Comparison against the phase 1 baseline set, run on this host with
 | `launcher` | 4,557 | Clock text and focus row |
 | `notifications` | 11,018 | The intended body/DND fix |
 | `settings` | 329,434 | Window grew from 880x600 to 880x720 |
-| `files` | 958,179 | The baseline `files.png` was captured as two tiled windows; the current row is one window |
+| `multi-window` | 1,257,130 | Baseline was two tiled Thunar windows; current is Settings over Thunar — different composition, not a regression signal |
 
 ## 5. Remaining debt
 
@@ -132,8 +132,12 @@ Comparison against the phase 1 baseline set, run on this host with
   Wi-Fi and suspend remain unverified.
 - Frame timings and input latency were not measured. The QEMU/TCG environment
   is not representative enough to claim them.
-- The phase 1 baseline set stores its two-window capture as `files.png`, while
-  the current matrix has separate `files` and `multi-window` rows. A future
-  baseline should be recaptured from one image with the current naming, or the
-  `files` diff row will keep comparing different window counts.
+- The phase 1 baseline naming debt is fixed: its two-window capture is now
+  named `multi-window.png`, so the comparison row names match the current
+  matrix. The composition still differs (two tiled Thunar windows vs. Settings
+  over Thunar), so that row is evidence of a changed composition, not a
+  regression signal. Phase 1 never captured a standalone `files` (Thunar) shot,
+  so there is no files comparison row for phase 2. Phase 2 captures are now
+  promoted to `.audit/visual/phase2-baseline/` as the forward baseline for the
+  next phase, so future comparisons are like-for-like.
 - The wallpaper wordmark remains a deliberately blocky raster at 1080p.

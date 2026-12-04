@@ -73,11 +73,12 @@ surface:
 | `launcher` | 4,557 | Clock text and focus row |
 | `notifications` | 11,018 | The intended body and DND fix |
 | `settings` | 329,434 | Window grew from 880x600 to 880x720 |
-| `files` | 958,179 | Baseline `files.png` was captured as two tiled windows |
+| `multi-window` | 1,257,130 | Baseline was two tiled Thunar windows; current is Settings over Thunar — different composition, not a regression signal |
 
-The baseline `files.png` naming mismatch is recorded as debt: recapture the
-baseline with the current matrix before treating that row as a regression
-signal.
+The phase 1 baseline naming debt is fixed (its two-window capture is now
+`multi-window.png`). Phase 1 never captured a standalone Thunar shot, so there
+is no `files` comparison row. Phase 2 captures are promoted to
+`.audit/visual/phase2-baseline/` as the forward baseline for the next phase.
 
 ## Measurements
 
