@@ -297,10 +297,14 @@ parser.optionxform = str
 with open(sys.argv[1], encoding="utf-8") as handle:
     parser.read_file(handle)
 
-if "Unit" not in parser:
-    raise SystemExit(1)
-if not any(key.startswith(("Condition", "Wants", "Requires", "After")) for key in parser["Unit"]):
-    raise SystemExit(1)
+if "journald.conf.d" in sys.argv[1].replace("\\", "/").split("/"):
+    if "Journal" not in parser or not parser["Journal"]:
+        raise SystemExit(1)
+else:
+    if "Unit" not in parser:
+        raise SystemExit(1)
+    if not any(key.startswith(("Condition", "Wants", "Requires", "After")) for key in parser["Unit"]):
+        raise SystemExit(1)
 PY
     then
         dropin_broken="${dropin_broken} ${unit#"${REPO}"/}"

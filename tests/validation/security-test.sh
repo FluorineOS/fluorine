@@ -99,6 +99,11 @@ file_contains "automatic reboot is disabled" "${SECURITY_UPDATES}" \
 file_contains "unused packages are not removed automatically" "${SECURITY_UPDATES}" \
     '^Unattended-Upgrade::Remove-Unused-Dependencies "false";$'
 
+# Journals survive reboot and remain bounded on small system disks.
+JOURNAL="${REPO}/config/includes.chroot/etc/systemd/journald.conf.d/60-fluorine-persistent.conf"
+file_contains "journald stores logs persistently" "${JOURNAL}" '^Storage=persistent$'
+file_contains "persistent journald storage is capped" "${JOURNAL}" '^SystemMaxUse=200M$'
+
 # The backports pin is restricted to the verified archive and package family.
 BACKPORTS="${REPO}/config/archives/backports.pref.chroot"
 file_contains "backports pin verifies origin and codename" "${BACKPORTS}" \

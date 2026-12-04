@@ -38,6 +38,7 @@ session.
 | Remote access | No SSH, telnet, SMB, NFS, or FTP server is installed | `config/package-lists/` |
 | Bluetooth | Service is not enabled at boot; BlueZ starts through D-Bus when a user opens a manager | `config/hooks/normal/0200-services.hook.chroot` |
 | Automatic updates | `unattended-upgrades` installs only Debian `trixie-security`; automatic reboot and package removal are disabled | `config/package-lists/base.list.chroot`, `/etc/apt/apt.conf.d/` |
+| System journal | Persistent across reboot, capped at 200 MB | `/etc/systemd/journald.conf.d/60-fluorine-persistent.conf` |
 | Disk encryption | LUKS1 available in the installer, keyslot unlocked once by GRUB | `partition.conf`, `fstab.conf` |
 | Machine identity | `machineid` module writes a fresh `/etc/machine-id` per install | `settings.conf` |
 | Live credentials | Live session may run Calamares without a password; the rule is deleted on install | `0400-live-calamares-polkit.hook.chroot`, `installer-cleanup` |
