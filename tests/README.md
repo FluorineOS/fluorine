@@ -22,10 +22,16 @@ and writes a log per suite to `${TMPDIR:-/tmp}/fluorine-validation`.
 - `bash tests/run-all.sh --list` prints the suite paths without running them.
 - Exit status is 0 only when every suite passed.
 
-A suite that needs a companion checkout it cannot find prints `SKIP` and exits
-0. That is deliberate: a contributor with only this repository checked out still
-gets the checks that are possible, and the runner reports the skipped suites
-instead of pretending they passed.
+Most integration suites that use an optional companion checkout print `SKIP`
+when it is absent. The cross-repository release suite is intentionally
+fail-closed and requires `fluorine-desktop`, `fluorine-artwork`,
+`fluorine-keyring`, `apt-repo`, and `fluorine-website` beside this checkout.
+This prevents a missing repository from being mistaken for a passing freshness
+or signature check.
+
+The desktop integration suite accepts `FLUORINE_ARTWORK_REPO` when validating
+against an artwork checkout outside the expected sibling paths; this is useful
+when the local sibling checkout is behind the package source being validated.
 
 ## Suites
 
@@ -38,6 +44,7 @@ instead of pretending they passed.
 | `shell-hygiene-test.sh` | A script must not redefine a function it sources from `scripts/lib`, and a sourced library must not execute on load |
 | `repo-templates-test.sh` | Issue template front matter, template labels, the pull request template sections, the security policy, and CI visibility in the README |
 | `release-verify-test.sh` | `scripts/release-verify.sh` against synthetic artifacts: valid, tampered, missing, malformed, duplicate, empty, unlisted, wrong-version, provenance, generation, and usage cases |
+| `cross-repository-test.sh` | Current package source, staged `.deb`, and signed APT version/digest/dependency agreement; website release checksum, historical package versions, and installation sequence |
 | `diagnostics-test.sh` | `flr-doctor` read-only contract (no service, package, disk, permission, or network mutation), redaction markers, export safety, and `docs/TROUBLESHOOTING.md` accuracy |
 | `test-matrix-test.sh` | `docs/QA_MATRIX.md` against `TEST_PLAN.md`: same test IDs, permitted status and severity values, gate references that exist |
 | `docs-links-test.sh` | relative links and heading anchors across `README.md`, `TEST_PLAN.md`, `tests/README.md` and `docs/`; external URLs counted, not fetched |
@@ -53,8 +60,9 @@ instead of pretending they passed.
 
 ## Prerequisites
 
-Each validator is optional and produces `SKIP` when missing rather than a false
-pass:
+The cross-repository suite requires the public APT key and `gnupg`; the other
+validators remain optional and produce `SKIP` when their individual tools are
+missing rather than a false pass:
 
 | Check | Debian package |
 | --- | --- |
@@ -63,6 +71,7 @@ pass:
 | `desktop-file-validate` | `desktop-file-utils` |
 | Calamares YAML | `python3-yaml` |
 | `jq`, `dpkg-deb`, `python3` | `jq`, `dpkg`, `python3` |
+| APT signature verification | `gnupg` |
 
 ## Adding a check
 
@@ -99,4 +108,6 @@ and the release gate. In short:
 runs `tests/run-all.sh` on pull requests, on pushes to `main`, and on manual
 dispatch. It clones the public companion repositories into the sibling layout
 the suites expect, installs the validators listed above, and uploads the per-suite
-logs when a run fails. It uses `contents: read` only and references no secrets.
+logs when a run fails. A weekly run checks companion-repository changes that do
+not trigger this repository's push workflow. It uses `contents: read` only and
+references no secrets.

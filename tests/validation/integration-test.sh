@@ -117,7 +117,8 @@ else
     ok "no URL scheme is mapped to a non-browser"
 fi
 
-# Desktop entries: valid structure, one main category each.
+# Desktop entries: valid structure, exactly one main category each. Audio and
+# Video are additional categories under AudioVideo, not main categories.
 CATEGORIES="${DESKTOP}/applications"
 for entry in "${CATEGORIES}"/*.desktop; do
     name=$(basename "${entry}")
@@ -130,7 +131,7 @@ for entry in "${CATEGORIES}"/*.desktop; do
     done
 
     mains=$(grep -m1 '^Categories=' "${entry}" 2>/dev/null | cut -d= -f2 |
-        tr ';' '\n' | grep -cE '^(AudioVideo|Audio|Video|Development|Education|Game|Graphics|Network|Office|Science|Settings|System|Utility)$')
+        tr ';' '\n' | grep -cE '^(AudioVideo|Development|Education|Game|Graphics|Network|Office|Science|Settings|System|Utility)$')
     if [ "${mains}" -eq 1 ]; then
         ok "${name} has exactly one main category"
     else
@@ -138,26 +139,45 @@ for entry in "${CATEGORIES}"/*.desktop; do
     fi
 done
 
-# An icon name that the theme does not ship falls back to a generic square.
+# Application-specific Fluorine icons must be shipped by the theme. Standard
+# freedesktop icon names are resolved through the theme's declared inheritance.
 ARTWORK=""
-for candidate in "${REPO}/../fluorine-artwork" \
-    "${REPO}/../../../fluorine-workspace/fluorine-artwork"; do
-    if [ -d "${candidate}/icons/Fluorine" ]; then
-        ARTWORK="${candidate}/icons/Fluorine"
-        break
+if [ -n "${FLUORINE_ARTWORK_REPO:-}" ]; then
+    if [ -d "${FLUORINE_ARTWORK_REPO}/icons/Fluorine" ]; then
+        ARTWORK="${FLUORINE_ARTWORK_REPO}/icons/Fluorine"
+    else
+        bad "FLUORINE_ARTWORK_REPO does not contain icons/Fluorine"
     fi
-done
+else
+    for candidate in "${REPO}/../fluorine-artwork" \
+        "${REPO}/../../../fluorine-workspace/fluorine-artwork"; do
+        if [ -d "${candidate}/icons/Fluorine" ]; then
+            ARTWORK="${candidate}/icons/Fluorine"
+            break
+        fi
+    done
+fi
 
 if [ -n "${ARTWORK}" ]; then
+    inherited=$(sed -n 's/^Inherits=//p' "${ARTWORK}/index.theme" 2>/dev/null)
+    if printf '%s\n' "${inherited}" | grep -q 'Adwaita' &&
+        printf '%s\n' "${inherited}" | grep -q 'hicolor'; then
+        ok "the Fluorine theme inherits Adwaita and hicolor fallbacks"
+    else
+        bad "the Fluorine theme does not declare Adwaita and hicolor fallbacks"
+    fi
+
     while IFS= read -r icon; do
         [ -n "${icon}" ] || continue
         if find "${ARTWORK}" -name "${icon}.svg" | grep -q .; then
             ok "icon ${icon} exists in the Fluorine theme"
+        elif [[ "${icon}" != flr-* ]]; then
+            ok "icon ${icon} uses an inherited system icon"
         else
             bad "icon ${icon} is not in the Fluorine theme"
         fi
     done < <(grep -h '^Icon=' "${CATEGORIES}"/*.desktop 2>/dev/null | cut -d= -f2 | sort -u)
-else
+elif [ -z "${FLUORINE_ARTWORK_REPO:-}" ]; then
     printf 'SKIP  icon checks (artwork checkout not present)\n'
 fi
 

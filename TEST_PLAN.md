@@ -165,16 +165,18 @@ the 4M pflash pair, the regular pflash pair, and the combined `OVMF.fd`.
 
 These are source and artifact facts, not test results.
 
-- Latest published image: `v0.2.0`, `FluorineOS-0.2.0-amd64.iso`, 1390624768 bytes,
-  SHA-256 `9b8c045e0a5d27cfd7d148a5ca720d7e59533c6eaa9d0b51f93ae3abd7fed780`.
-- Build tree label: `0.3.0` (unreleased). Staged packages: `fluorine-desktop 0.18.10`,
-  `fluorine-artwork 0.9.3`, `fluorine-keyring 0.0.2`.
+- Latest published image: `v0.3.0`, `FluorineOS-0.3.0-amd64.iso`, 1763039232 bytes,
+  SHA-256 `f6668c7f866b2cafa14e86114dc0ef1c8e6b405fd63fd65460fde2ea8997ba7c`.
+- Build tree label: `0.3.0`. The published v0.3.0 image contains desktop `0.17.3`,
+  artwork `0.8.4`, and keyring `0.0.2`; the current staged package sources are
+  desktop `0.18.12`, artwork `0.9.3`, and keyring `0.0.4` for a future image.
 - Candidate build from commit `6988b14` (workflow run 46488116477, 2026-11-30):
   `FluorineOS-0.4.0-amd64.iso`, 1,763,031,040 bytes, `.sha256` verified inside CI;
   UEFI firmware handoff (ISO-03) and headless live boot to `graphical.target` (ISO-04)
   both passed. The run uploaded the image as a workflow artifact; nothing was published.
-- Archive serves the same three versions; `Release.gpg` and `InRelease` verify against the
-  packaged key, fingerprint `DCF8 D117 1411 43E6 5F93 0B55 206E 4955 40B3 6253`.
+- The synchronized archive serves the current staged package versions; `Release.gpg`
+  and `InRelease` verify against the packaged key, fingerprint
+  `DCF8 D117 1411 43E6 5F93 0B55 206E 4955 40B3 6253`.
 - Hyprland `0.55.x` from `trixie-backports`, pinned at priority 100 with the
   verified `Debian Backports` origin and `trixie-backports` codename.
 - Calamares sequence: welcome, locale, keyboard, partition, users, summary; then the exec
