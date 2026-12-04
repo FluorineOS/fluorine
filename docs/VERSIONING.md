@@ -25,6 +25,11 @@ image identity cannot be committed out of step with `VERSION`. If it is missing
 when the hook runs, the hook stops the build and says to run `auto/config`,
 rather than writing an empty or default version.
 
+Installed desktop diagnostics read `VERSION_ID` from `/etc/os-release`, which
+the branding hook generates from that same file. Configuration headers do not
+carry a second copy of the FluorineOS version. `flr-sync --version` reports the
+independent `flr-sync` application version, not the OS release.
+
 The codename in `PRETTY_NAME` (`Trixie`) and the architecture are not version
 values: they are fixed properties of the project identity, and changing either
 is a project decision rather than a version bump.
@@ -89,9 +94,10 @@ was considered and left alone:
   at build time; nothing in the tree pins them.
 - **Hook ordering prefixes** are part of the hooks' identity and are checked for
   uniqueness rather than generated.
-- **`tests/validation/phase2-test.sh` fixtures** contain version strings as
-  parser input. They are sample data, not project state, so they do not track
-  `VERSION` and should not be rewritten on a bump.
+- **`tests/validation/phase2-test.sh` fixtures** use a synthetic OS version as
+  parser input, so it does not track `VERSION`. Their package-version examples
+  represent the canonical release package versions and change only when that
+  release state changes.
 - **Documentation prose** may name a version when explaining a historical
   decision. Those mentions are descriptive; the suite does not treat them as
   claims.
