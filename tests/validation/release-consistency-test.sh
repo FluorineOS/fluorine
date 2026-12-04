@@ -161,6 +161,25 @@ else
     warn "README advertises ${readme_version:-nothing} while the newest tag is ${latest}"
 fi
 
+# The published SHA-256 must be a full 64-character lowercase hexadecimal
+# digest, and it must equal the canonical digest of the release it describes.
+# A truncated or corrupted digest fails both checks; it can never pass while
+# the surrounding prose looks consistent.
+release_sha256_expected="f6668c7f866b2cafa14e86114dc0ef1c8e6b405fd63fd65460fde2ea8997ba7c"
+release_sha256_published=$(sed -n 's/^| SHA-256 | `\([^`]*\)` |$/\1/p' "${REPO}/README.md" | head -n 1 || true)
+
+if [[ "${release_sha256_published}" =~ ^[a-f0-9]{64}$ ]]; then
+    ok "the published SHA-256 is a full 64-character hexadecimal digest"
+else
+    bad "the published SHA-256 '${release_sha256_published:-nothing}' is not a 64-character hexadecimal digest"
+fi
+
+if [ "${release_sha256_published}" = "${release_sha256_expected}" ]; then
+    ok "the published SHA-256 matches the canonical release digest"
+else
+    bad "the published SHA-256 '${release_sha256_published:-nothing}' does not match the canonical release digest ${release_sha256_expected}"
+fi
+
 # The release workflow derives the image version from the tag and verifies the
 # checksum it publishes; without both, an artifact can reach a release page
 # without the identity the rest of the project assumes.
