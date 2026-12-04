@@ -601,7 +601,7 @@ test_log_preserve() {
 
     mkdir -p "${source}" "${target}"
     cat > "${source}/session.log" <<'EOF'
-Calamares session 0.4.0
+Calamares installer session
 Running command cryptsetup luksFormat /dev/vda2
 password: hunter2
 passphrase=correct-horse
