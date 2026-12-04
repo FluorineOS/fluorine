@@ -9,7 +9,8 @@ set -euo pipefail
 # keeps every suite's output in a log directory for the failure report.
 #
 # Nothing here needs root, a network connection, a compositor, or an installed
-# image. Suites that need a companion checkout skip themselves when it is absent.
+# image. The cross-repository suite requires all public companion checkouts;
+# other integration suites skip when their optional checkout is absent.
 #
 # Usage:
 #   bash tests/run-all.sh            run every suite

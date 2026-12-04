@@ -10,6 +10,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "17 6 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -37,17 +39,15 @@ jobs:
         # Pinned to the v4 commit: a moved tag cannot change what runs here.
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Check out the companion repositories
+      - name: Check out all companion repositories
         run: |
-          set -uo pipefail
-          # The sibling layout is the one the validation suites already look
-          # for, so no path overrides are needed in CI. A clone that fails, for
-          # example because the repository is private, is a warning and not a
-          # failure: the suites that need it report SKIP instead of passing.
-          for repo in fluorine-desktop fluorine-artwork; do
-              if ! git clone --depth 1 "https://github.com/FluorineOS/${repo}.git" "../${repo}"; then
-                  echo "::warning::${repo} is not cloneable; its checks will be skipped"
-              fi
+          set -euo pipefail
+          # Clone the current public main branches in the sibling layout used
+          # by the local validation suites. These are required inputs, not
+          # optional skips: cross-repository drift must fail this job.
+          for repo in fluorine-desktop fluorine-artwork fluorine-keyring apt-repo fluorine-website; do
+              git clone --depth 1 --branch main \
+                  "https://github.com/FluorineOS/${repo}.git" "../${repo}"
           done
 
       - name: Install validators
@@ -56,6 +56,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             desktop-file-utils \
+            gnupg \
             jq \
             lua5.4 \
             python3-yaml \

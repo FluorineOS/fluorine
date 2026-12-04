@@ -30,7 +30,7 @@ AREAS = [
     ("MON", "C"), ("SHOT", "C"), ("CLIP", "C"), ("IDLE", "C"), ("UTIL", "C"),
     ("APT", "C"), ("UPG", "C"), ("FIRST", "C"), ("SNAP", "C"), ("REC", "C"),
     ("SVC", "C"), ("APP", "C"),
-    ("GRAPH", "D"), ("INPUT", "D"),
+    ("GRAPH", "D"), ("INPUT", "D"), ("BAT", "D"),
     ("SEC", "E"),
     ("REG", "F"), ("VER", "F"),
 ]

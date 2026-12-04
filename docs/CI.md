@@ -9,17 +9,19 @@ are configuration mistakes, not scale.
 
 | | |
 | --- | --- |
-| Triggers | `pull_request`, `push` to `main`, `workflow_dispatch` |
+| Triggers | `pull_request`, `push` to `main`, weekly schedule, `workflow_dispatch` |
 | Runner | `ubuntu-24.04` |
 | Permissions | `contents: read` |
 | Timeout | 15 minutes |
 | Secrets | none |
 
-It clones the two public companion repositories into the sibling layout the
-suites expect, installs the validators, and runs `bash tests/run-all.sh`. A
-clone that fails is a `::warning::` annotation rather than a failure: the suites
-that need that checkout then report `SKIP`, so a private repository degrades the
-run instead of breaking it.
+It shallow-clones the five public companion repositories (`fluorine-desktop`,
+`fluorine-artwork`, `fluorine-keyring`, `apt-repo`, and `fluorine-website`) into
+the sibling layout the suites expect, installs the validators including GnuPG,
+and runs `bash tests/run-all.sh`. A failed clone fails the job: cross-repository
+version, package, signature, and installation checks must not silently skip.
+The weekly run catches companion-repository changes that do not trigger this
+repository's push workflow.
 
 Per-suite logs are uploaded as an artifact when the run fails. The job is safe
 to re-run, and it holds no credential that a pull request could reach: a fork's
@@ -68,9 +70,12 @@ exists:
 2. `bash tests/validation/release-consistency-test.sh` compares it with the
    installer branding, the `/etc/issue` banner, the newest tag, and the README
    download table. Internal contradictions fail; public drift warns.
-3. `bash tests/run-all.sh` passes, including the build suite's staged-package
-   warning, which must be resolved by rebuilding the `.deb` rather than ignored.
-4. Tag `vVERSION`. The tag push is what publishes: from that moment the image
+3. `bash tests/validation/cross-repository-test.sh` checks staged packages and
+   signed APT metadata against the latest package sources, and checks website
+   release/version/install instructions.
+4. `bash tests/run-all.sh` passes; warnings about a staged `.deb` behind its
+   source must be resolved by rebuilding the package rather than ignored.
+5. Tag `vVERSION`. The tag push is what publishes: from that moment the image
    and its checksum are attached to a public release.
 
 Steps 1 to 3 are readable and repeatable. Step 4 is a human decision, and the
@@ -84,6 +89,7 @@ what to change. Then run the same suite locally:
 ```bash
 bash tests/run-all.sh --verbose              # everything
 bash tests/validation/build-config-test.sh   # one suite
+bash tests/validation/cross-repository-test.sh # release boundary
 ```
 
 `WARN` lines do not fail a run. They exist for states that are normal during

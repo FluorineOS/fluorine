@@ -129,8 +129,9 @@ if [ -n "${DESKTOP}" ]; then
         bad "the system menu installer entry is not live-gated"
     fi
 
-    if grep -q 'SUPER + D opens the launcher' "${DESKTOP}/bin/flr-onboard" 2>/dev/null; then
-        ok "the first-login hint names both installer entry points"
+    if grep -q 'SUPER + Escape opens the system menu.' "${DESKTOP}/bin/flr-onboard" 2>/dev/null &&
+        grep -q 'Choose Install FluorineOS there.' "${DESKTOP}/bin/flr-onboard" 2>/dev/null; then
+        ok "the first-login hint names the system-menu installer path"
     else
         bad "the first-login hint does not mention the launcher"
     fi
