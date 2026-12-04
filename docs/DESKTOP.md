@@ -22,13 +22,14 @@ system summary in `flr-settings`, so neither duplicates a GUI the other replaces
 | PDF viewer | Zathura | `zathura` + `zathura-pdf-poppler` | native (GTK3) | Recoloured through `/etc/skel/.config/zathura/zathurarc` |
 | Media player | mpv | `mpv` | native | Audio and video, hardware decode through the VA-API stack in `hardware.list.chroot` |
 | Screenshot | `flr-shot` | `grim`, `slurp`, `wl-clipboard` | native | Region and full-screen capture, file plus clipboard, bound to Print and SUPER+SHIFT+S |
+| Screen recorder | `flr-record` | `wf-recorder`, `slurp` | native (Wayland) | Region by default, full display with `--full`, bound to SUPER+SHIFT+R; Ctrl+C in Kitty stops it |
 | Calculator | Galculator | `galculator` | native (GTK3) | |
 | System monitor | `btop` | `btop` | terminal | The graphical summary lives in `flr-settings` |
 | Settings | `flr-settings` | `fluorine-desktop` | native (GTK4) | Ten sections; every control delegates to the matching `flr-*` command |
 | Bluetooth | Blueman | `blueman` | native (GTK3) | Waybar's Bluetooth module opens `flr-bt` |
 | Network | `nmtui` via `flr-tui` | `network-manager` | terminal | Waybar's network module opens it; no separate GUI editor is installed |
 | Audio | Pavucontrol | `pavucontrol` | native (GTK3) | Waybar's volume module opens it; `flr-osd` reports changes from the media keys |
-| Clipboard | `cliphist` + `wl-clipboard` | both | native | SUPER+C opens the history; the store watcher starts once from `hyprland.lua` |
+| Clipboard | `clipman`, `cliphist`, and `wl-clipboard` | all | native | clipman persists plain-text selections across source-app exits; cliphist keeps text and image history for SUPER+C |
 | Launcher | Fuzzel | `fuzzel` | native (layer shell) | `icon-theme=Fluorine`, so entries resolve their icons through the shipped theme |
 | Notifications | SwayNC | `sway-notification-center` | native (layer shell) | SUPER+N opens the panel |
 | File dialogs, screen share | XDG portals | `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk` | native | Declared as dependencies, not inherited from a Recommends |

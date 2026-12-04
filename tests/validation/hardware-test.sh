@@ -91,6 +91,7 @@ required_integration=(
     mesa-va-drivers
     intel-media-va-driver
     vainfo
+    mesa-vulkan-drivers
     pipewire-alsa
     udisks2
     exfatprogs
@@ -112,6 +113,31 @@ for package in "${required_integration[@]}"; do
         missing_integration+=("${package}")
     fi
 done
+
+required_desktop_hardware=(
+    fonts-noto-cjk
+    fcitx5
+    fcitx5-frontend-all
+    fcitx5-config-qt
+    fcitx5-chinese-addons
+    fcitx5-mozc
+    fcitx5-hangul
+    wf-recorder
+    clipman
+)
+
+missing_desktop_hardware=()
+for package in "${required_desktop_hardware[@]}"; do
+    if ! has_package "${package}"; then
+        missing_desktop_hardware+=("${package}")
+    fi
+done
+
+if [ "${#missing_desktop_hardware[@]}" -eq 0 ]; then
+    ok "CJK, Vulkan, recording, and clipboard packages present"
+else
+    bad "desktop hardware packages missing: ${missing_desktop_hardware[*]}"
+fi
 
 if [ "${#missing_integration[@]}" -eq 0 ]; then
     ok "integration packages present (${#required_integration[@]})"
@@ -172,7 +198,8 @@ else
     bad "docs/HARDWARE.md is missing"
 fi
 
-for needle in "nvidia-driver" "Validation requirements" "mesa-vulkan-drivers"; do
+for needle in "nvidia-driver" "Validation requirements" "mesa-vulkan-drivers" \
+    "enable-fcitx5" "wf-recorder"; do
     if grep -q -- "${needle}" "${DOC}" 2>/dev/null; then
         ok "docs/HARDWARE.md covers: ${needle}"
     else

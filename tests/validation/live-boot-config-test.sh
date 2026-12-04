@@ -162,10 +162,12 @@ else
 fi
 
 if grep -q 'ALGO=zstd' "${HOOKS}/0300-zram.hook.chroot" &&
-    grep -q 'PERCENT=50' "${HOOKS}/0300-zram.hook.chroot"; then
-    ok "zram is configured for zstd at half of RAM"
+    grep -q 'PERCENT=50' "${HOOKS}/0300-zram.hook.chroot" &&
+    grep -q 'PRIORITY=100' "${HOOKS}/0300-zram.hook.chroot" &&
+    grep -q '^vm.swappiness=180$' "${INCLUDES}/etc/sysctl.d/90-fluorine-zram.conf"; then
+    ok "zram is configured for zstd, half of RAM, priority 100, and swappiness 180"
 else
-    bad "the zram hook no longer sets the documented algorithm and size"
+    bad "the zram policy no longer sets the documented algorithm, size, priority, and swappiness"
 fi
 
 # --- C. Desktop and session ----------------------------------------------

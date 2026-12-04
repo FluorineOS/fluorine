@@ -11,7 +11,7 @@ set -euo pipefail
 #
 # The script must run inside WSL or on a native Linux host: it uses rsync,
 # dpkg-buildpackage, lintian, and reprepro, and it builds on ext4 under
-# /home/gowth/build-tmp. Building on /mnt/c is not supported because the
+# $HOME/build-tmp. Building on /mnt/c is not supported because the
 # Windows filesystem layer breaks file modes and slows dpkg.
 #
 # Order of operations:
@@ -24,8 +24,8 @@ set -euo pipefail
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 REPO_ROOT=$(dirname -- "$SCRIPT_DIR")
 
-WORKSPACE_DIR=${WORKSPACE_DIR:-/mnt/c/Users/gowth/fluorine-workspace}
-BUILD_ROOT=${BUILD_ROOT:-/home/gowth/build-tmp}
+WORKSPACE_DIR=${WORKSPACE_DIR:-${HOME}/fluorine-workspace}
+BUILD_ROOT=${BUILD_ROOT:-${HOME}/build-tmp}
 APT_REPO=${APT_REPO:-$WORKSPACE_DIR/apt-repo}
 PACKAGES_DIR=${PACKAGES_DIR:-$REPO_ROOT/config/packages.chroot}
 SUITE=${SUITE:-trixie}
@@ -56,8 +56,8 @@ Steps:
   6. reprepro includedeb into the apt-repo working copy, then sync back
 
 Environment:
-  WORKSPACE_DIR   Companion repository container (default /mnt/c/Users/gowth/fluorine-workspace)
-  BUILD_ROOT      ext4 build directory (default /home/gowth/build-tmp)
+  WORKSPACE_DIR   Companion repository container (default $HOME/fluorine-workspace)
+  BUILD_ROOT      ext4 build directory (default $HOME/build-tmp)
   APT_REPO        APT archive checkout (default $WORKSPACE_DIR/apt-repo)
   PACKAGES_DIR    Offline bundle directory (default config/packages.chroot)
   SUITE           APT suite to publish into (default trixie)

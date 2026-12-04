@@ -324,8 +324,9 @@ Subsystem: Live environment | Failure severity: Medium | Test environment: E2 QE
 
 - Preconditions: live session with 4 GB RAM.
 - Test procedure: run `zramctl`, `swapon --show`, and `cat /etc/default/zramswap`.
-- Expected result: a zram device using zstd at roughly 50 percent of RAM, active as swap.
-- Pass criteria: algorithm `zstd`, `PERCENT=50`, and the device is in use.
+- Expected result: zram uses zstd at roughly 50 percent of RAM, has priority 100,
+  and is preferred over disk swap with `vm.swappiness=180`.
+- Pass criteria: `ALGO=zstd`, `PERCENT=50`, `PRIORITY=100`, sysctl value 180, and the device is in use.
 
 ### LIVE-03 Firewall default policy
 Subsystem: Live environment | Failure severity: Medium | Test environment: E2 QEMU live | Result status: NOT TESTED
@@ -758,12 +759,23 @@ Subsystem: Screenshots | Failure severity: Low | Test environment: E3 QEMU insta
 - Expected result: no file is created and no partial image is left behind.
 - Pass criteria: directory contents unchanged; no error dialog.
 
+### UTIL-20 Screen recording
+Subsystem: Screen recording | Failure severity: Medium | Test environment: E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: Wayland session, `wf-recorder` and `slurp` installed.
+- Test procedure: press `SUPER + Shift + R`, select a region, record for ten seconds,
+  press `Ctrl+C` in the Kitty recorder window, then inspect `~/Videos/Recordings`.
+- Expected result: an MP4 is saved and playable; the recorder window exits cleanly.
+- Pass criteria: region selection is respected, output is non-empty, and the recording
+  can be played.
+
 ## 16. Clipboard
 
 ### CLIP-01 Text history capture
 Subsystem: Clipboard | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
 
-- Preconditions: `wl-paste --watch cliphist store` running.
+- Preconditions: `wl-paste --watch cliphist store` and
+  `wl-paste -t text --watch clipman store` running.
 - Test procedure: copy three distinct strings from different applications, then run
   `cliphist list`.
 - Expected result: all three entries appear, newest first.
@@ -786,6 +798,15 @@ Subsystem: Clipboard | Failure severity: Medium | Test environment: E3 QEMU inst
   application.
 - Expected result: the image is stored and restored intact.
 - Pass criteria: pasted image matches the source dimensions and content.
+
+### CLIP-04 Restore selection after source exit
+Subsystem: Clipboard | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: clipboard persistence watchers running.
+- Test procedure: copy plain text, close the source application, paste into another application,
+  log out and back in, then paste again.
+- Expected result: text remains available after the source exits and after a new session.
+- Pass criteria: both pastes match the copied text. Rich formatting is not preserved by clipman.
 
 ## 17. Idle and screen locking
 
@@ -827,6 +848,16 @@ Subsystem: Idle and screen locking | Failure severity: Critical | Test environme
 - Expected result: lime ring while authenticating, red ring plus `Authentication failed` on
   failure, and unlock on success.
 - Pass criteria: no unlock on failure, correct unlock on success, no crash or frozen input.
+
+### BAT-01 Battery-free and non-BAT0 lock screen
+Subsystem: Battery reporting | Failure severity: Medium | Test environment: E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: one VM without a battery, and one system exposing a battery path other than
+  `BAT0`.
+- Test procedure: lock each session and inspect the battery label; run `flr-control` on both.
+- Expected result: no battery is displayed on the battery-free VM; a discovered battery is
+  reported without a hardcoded sysfs or UPower device path.
+- Pass criteria: no shell error, traceback, or stale `BAT0` assumption.
 
 ### IDLE-05 Present mode disables idle locking
 Subsystem: Idle and screen locking | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
@@ -1267,10 +1298,11 @@ Subsystem: Partitioning and filesystem configuration | Failure severity: Critica
 Subsystem: Partitioning and filesystem configuration | Failure severity: Medium | Test environment: E3 QEMU installed | Result status: NOT TESTED
 
 - Preconditions: completed installation.
-- Test procedure: run `swapon --show`, `zramctl`, and `cat /etc/default/zramswap`.
-- Expected result: the disk swap and the zram device are active with zstd at the configured
-  percentage.
-- Pass criteria: both active and correctly prioritised.
+- Test procedure: run `swapon --show`, `zramctl`, `cat /etc/default/zramswap`, and
+  `sysctl vm.swappiness`.
+- Expected result: disk swap and zram are active; zram uses zstd at the configured percentage,
+  has priority 100, and `vm.swappiness=180`.
+- Pass criteria: both swap tiers are active and correctly prioritised.
 
 ## 23. Btrfs subvolumes
 
@@ -1794,6 +1826,17 @@ Subsystem: Hardware input | Failure severity: High | Test environment: E4 Physic
   journal shows one `PM: suspend entry` and a matching resume per cycle.
 - Pass criteria: no data loss, lock screen demanded on every wake, and no repeat resume
   loop. A resume that requires a hard power cycle is a FAIL and blocks laptop sign-off.
+
+### INPUT-04 CJK input method opt-in
+Subsystem: Input methods | Failure severity: High | Test environment: E3 QEMU installed | Result status: NOT TESTED
+
+- Preconditions: CJK fonts and Fcitx5 packages installed.
+- Test procedure: log in without the opt-in file and verify no Fcitx5 daemon; create
+  `~/.config/fluorine/enable-fcitx5`, log out and back in, configure each available engine,
+  and type in GTK and Qt applications.
+- Expected result: Fcitx5 stays off by default and starts with its environment configured after
+  the marker is created; Chinese, Japanese, and Korean text render and input.
+- Pass criteria: no input-method process without opt-in, and text input works after opt-in.
 
 ## 31. Session and service health
 

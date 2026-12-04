@@ -60,6 +60,7 @@ INCLUDES="${REPO}/config/includes.chroot"
 ARCHIVES="${REPO}/config/archives"
 STAGED="${REPO}/config/packages.chroot"
 VERSION_FILE="${REPO}/VERSION"
+PUBLISH_DEB="${REPO}/scripts/publish-deb.sh"
 
 DESKTOP=""
 ARTWORK=""
@@ -117,6 +118,14 @@ check_flag '--bootloaders "grub-efi"' "bootloader"
 
 if [ -n "${lb_flags}" ]; then
     ok "auto/config pins the live-build identity:${lb_flags}"
+fi
+
+if grep -qF "WORKSPACE_DIR=\${WORKSPACE_DIR:-\${HOME}/fluorine-workspace}" "${PUBLISH_DEB}" &&
+    grep -qF "BUILD_ROOT=\${BUILD_ROOT:-\${HOME}/build-tmp}" "${PUBLISH_DEB}" &&
+    ! grep -qE '/mnt/c/Users/|/home/gowth/' "${PUBLISH_DEB}"; then
+    ok "package publishing defaults are user-independent native Linux paths"
+else
+    bad "publish-deb.sh contains a machine-specific workspace or build path"
 fi
 
 # The Secure Boot contract is a decision, not an accident: the medium and the

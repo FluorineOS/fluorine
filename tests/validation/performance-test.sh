@@ -74,7 +74,10 @@ fi
 # the policy file and must not grow a second copy of that decision.
 file_contains "zram policy is written by the hook" "${ZRAM}" '^PERCENT=50$'
 file_contains "zram uses zstd" "${ZRAM}" '^ALGO=zstd$'
+file_contains "zram has higher priority than disk swap" "${ZRAM}" '^PRIORITY=100$'
 file_lacks "the hook does not duplicate the packaged zram unit" "${ZRAM}" 'systemctl enable'
+SYSCTL="${REPO}/config/includes.chroot/etc/sysctl.d/90-fluorine-zram.conf"
+file_contains "high swappiness prefers compressed RAM" "${SYSCTL}" '^vm\.swappiness=180$'
 
 # Snapper: the snapshot sources this configuration disables must not keep their
 # timers running.
