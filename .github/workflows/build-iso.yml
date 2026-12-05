@@ -192,6 +192,25 @@ jobs:
             --cpus 2 \
             --accel auto
 
+      - name: Verify the image components match the staged packages
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The image is assembled from config/packages.chroot. A build that
+          # reuses an older staged package would otherwise ship a desktop older
+          # than this commit, silently: the ISO's own package versions are the
+          # only place that shows it, so compare them with what was staged.
+          bash scripts/validation/staged-packages.sh \
+            > "${RUNNER_TEMP}/expected-packages.txt"
+          cat "${RUNNER_TEMP}/expected-packages.txt"
+          bash scripts/validation/inspect-artifact.sh \
+            --iso "FluorineOS-${VERSION}-amd64.iso" \
+            --expected-version "${VERSION}" \
+            --expected-packages "${RUNNER_TEMP}/expected-packages.txt" \
+            --cache-dir "${RUNNER_TEMP}/fluorine-inspect"
+
       - name: Upload the ISO as a workflow artifact
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

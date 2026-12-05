@@ -41,7 +41,12 @@ It resolves the version from the tag or the input, checks the host with
 `scripts/build-preflight.sh`, records provenance with `scripts/build-info.sh`,
 builds the ISO, normalises the filename, writes and verifies the checksum, then
 runs two boot gates against the finished image: UEFI firmware handoff and a
-headless live boot. The provenance file is attached beside the ISO.
+headless live boot. A third check compares the component versions inside the
+image with the staged packages it was built from
+(`scripts/validation/staged-packages.sh` feeding
+`scripts/validation/inspect-artifact.sh --expected-packages`), so a build that
+reuses an older staged package fails instead of shipping a desktop the tree no
+longer matches. The provenance file is attached beside the ISO.
 `docs/BUILD.md` describes the build itself, and `docs/RELEASE_ARTIFACTS.md`
 describes how a download is verified against its sidecar. A workflow
 dispatch uploads the ISO as a workflow artifact; a tag push publishes it as a
