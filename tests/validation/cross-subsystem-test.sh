@@ -90,6 +90,12 @@ resolvable() {
         swaync-client)
             declared sway-notification-center && return 0
             ;;
+        nmtui)
+            declared network-manager && return 0
+            ;;
+        bluetoothctl | bluetoothd)
+            declared bluez && return 0
+            ;;
     esac
 
     if [ -x "${DESKTOP}/bin/${command}" ] || [ -f "${DESKTOP}/bin/${command}" ]; then
@@ -431,6 +437,23 @@ if [ -z "${entry_broken}" ]; then
     ok "every shipped desktop entry starts a program the image has"
 else
     bad "desktop entries with unresolved commands:${entry_broken}"
+fi
+
+# The accessibility document tells a keyboard-only user which tools replace a
+# pointer. A tool that ships nowhere turns that documented path into "command
+# not found", which is worse than stating the path does not exist.
+ACCESS_DOC="${REPO}/docs/ACCESSIBILITY.md"
+missing_tools=""
+for tool in fuzzel nmtui bluetoothctl flr-tui pulsemixer btop flr-store orca; do
+    if grep -q "\`${tool}\`" "${ACCESS_DOC}" 2>/dev/null && ! resolvable "${tool}"; then
+        missing_tools="${missing_tools} ${tool}"
+    fi
+done
+
+if [ -z "${missing_tools}" ]; then
+    ok "every keyboard-native tool named in docs/ACCESSIBILITY.md is installed"
+else
+    bad "docs/ACCESSIBILITY.md names keyboard tools the image does not install:${missing_tools}"
 fi
 
 # Live versus installed: every component that behaves differently has to test

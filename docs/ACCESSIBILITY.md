@@ -30,8 +30,9 @@ only motion it has, and that is disabled with the compositor.
   launcher, menu, and settings panel has a binding; `SUPER + /` opens a searchable,
   read-only list generated from the live compositor state.
 - **Keyboard-native system tools.** `fuzzel` (launcher and menus), `nmtui` (network),
-  `bluetui`/`bluetoothctl` (Bluetooth), `pulsemixer` (audio), `btop`, `flr-store`, and
-  the SwayNC control centre all operate without a pointer.
+  `bluetoothctl` (Bluetooth, in a floating Kitty through `flr-tui`), `pulsemixer`
+  (audio), `btop`, `flr-store`, and the SwayNC control centre all operate
+  without a pointer.
 - **Visible keyboard focus.** Buttons, switches, sliders, the sidebar, wallpaper tiles
   and notification actions carry a 2px lime focus ring with a 2px offset, verified in
   the stylesheet rather than assumed from the toolkit default.

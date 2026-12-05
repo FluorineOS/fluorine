@@ -23,7 +23,7 @@ equivalent write the same state; nothing in `flr-settings` reimplements a subsys
 | Monitor list and scale | Settings > Displays | `hyprctl monitors`, `hyprctl keyword monitor` |
 | Monitor layout | Settings > Displays > Open wdisplays | `wdisplays`; `kanshi` restores profiles |
 | Network status and connections | Settings > Connectivity, Waybar network module | `nmcli`, `nmtui` in a floating terminal |
-| Bluetooth devices | Settings > Connectivity, Waybar module | `flr-bt` to blueman, bluetui, or bluetoothctl |
+| Bluetooth devices | Settings > Connectivity, Waybar module | `flr-bt` (GTK, over `bluetoothctl`); Blueman from the launcher; `flr-tui bluetoothctl` in a terminal |
 | Volume and mute | Settings > Audio, media keys | `wpctl`; `flr-osd` reports key changes |
 | Audio routing | Settings > Audio > Open mixer, or the Waybar audio module | `pavucontrol`; PipeWire/WirePlumber |
 | Do Not Disturb | Settings > Notifications | `swaync-client --dnd-on/--dnd-off` |
