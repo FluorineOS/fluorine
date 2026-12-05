@@ -118,7 +118,9 @@ the kernel thermal governor already does, and on several platforms it fights
 NetworkManager owns Wi-Fi and Ethernet, and `nmcli`, `nmtui`, and `flr-ctl` are
 the three front ends. Bluetooth runs on `bluez` with `blueman` as the panel and
 PipeWire as the audio backend, so A2DP and HSP/HFP both work. The service is
-not enabled at boot; the user's Bluetooth action starts it on demand. Wi-Fi hotspots
+not enabled at boot; the user's Bluetooth action starts it on demand through
+D-Bus, which needs the `dbus-org.bluez.service` alias the build hook restores
+after disabling the unit. Wi-Fi hotspots
 are NetworkManager's access point mode; whether a given card can run one
 depends on the driver, and `nmcli device wifi hotspot` reports the failure when
 it cannot.

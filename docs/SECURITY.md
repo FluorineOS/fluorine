@@ -36,7 +36,7 @@ session.
 | Firewall | `deny incoming`, `allow outgoing`, enabled in the image | `config/hooks/normal/0200-services.hook.chroot` |
 | Inbound ports | `5353/udp` only, for multicast DNS printer discovery | same hook |
 | Remote access | No SSH, telnet, SMB, NFS, or FTP server is installed | `config/package-lists/` |
-| Bluetooth | Service is not enabled at boot; BlueZ starts through D-Bus when a user opens a manager | `config/hooks/normal/0200-services.hook.chroot` |
+| Bluetooth | Service is not enabled at boot; BlueZ starts through D-Bus when a user opens a manager. The `dbus-org.bluez.service` activation alias is restored after the disable, because `systemctl disable` deletes it and D-Bus activates BlueZ through that name | `config/hooks/normal/0200-services.hook.chroot` |
 | Automatic updates | `unattended-upgrades` installs only Debian `trixie-security`; automatic reboot and package removal are disabled | `config/package-lists/base.list.chroot`, `/etc/apt/apt.conf.d/` |
 | System journal | Persistent across reboot, capped at 200 MB | `/etc/systemd/journald.conf.d/60-fluorine-persistent.conf` |
 | Disk encryption | LUKS1 available in the installer, keyslot unlocked once by GRUB | `partition.conf`, `fstab.conf` |

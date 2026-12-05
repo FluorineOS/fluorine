@@ -165,6 +165,22 @@ bluetoothctl show
 `flr-bt` opens the interactive manager. A controller that does not appear at all
 is a firmware or hardware problem, not a service problem.
 
+If opening the manager reports `Failed to activate service 'org.bluez'`, the
+activation alias is missing. Debian's `org.bluez` D-Bus service starts
+`dbus-org.bluez.service`, which only resolves through a symlink:
+
+```sh
+ls -l /etc/systemd/system/dbus-org.bluez.service
+```
+
+When the link is absent, recreate it (this does not enable the stack at boot):
+
+```sh
+sudo ln -sfn /usr/lib/systemd/system/bluetooth.service \
+  /etc/systemd/system/dbus-org.bluez.service
+systemctl start bluetooth
+```
+
 ## An update fails or stops half way
 
 ```sh

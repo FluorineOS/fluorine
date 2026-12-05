@@ -28,11 +28,48 @@ disable_unit() {
     fi
 }
 
+# Put the org.bluez D-Bus activation alias back after bluetooth.service is
+# disabled for boot.
+#
+# D-Bus activation does not ask systemd for bluetooth.service. Debian's
+# /usr/share/dbus-1/system-services/org.bluez.service declares
+# SystemdService=dbus-org.bluez.service, and that unit name only resolves
+# through the `Alias=dbus-org.bluez.service` symlink that `systemctl enable`
+# installs. `systemctl disable` removes every install-time symlink, the alias
+# included, so disabling the unit for boot alone would leave org.bluez
+# unactivatable: Blueman and flr-bt would report "Failed to activate service
+# 'org.bluez'" and the radio could never be switched on.
+#
+# Restore the alias and nothing else. No .wants link is recreated, so the stack
+# still does not start at boot; an explicit start, from D-Bus or from
+# `systemctl start bluetooth`, still works.
+restore_bluez_activation_alias() {
+    local unit=/usr/lib/systemd/system/bluetooth.service
+
+    # Debian 13 is merged-/usr; /lib is kept as the fallback for a tree where
+    # the unit still lives on the compatibility path.
+    if [ ! -e "${unit}" ]; then
+        unit=/lib/systemd/system/bluetooth.service
+    fi
+
+    if [ ! -e "${unit}" ]; then
+        printf 'Skipped the org.bluez alias: bluetooth.service is not installed\n' >&2
+        return 0
+    fi
+
+    install -d -m 0755 /etc/systemd/system
+    ln -sfn "${unit}" /etc/systemd/system/dbus-org.bluez.service
+    printf 'Restored the org.bluez D-Bus activation alias\n'
+}
+
 main() {
     enable_unit NetworkManager.service
     # BlueZ remains available through D-Bus activation when the user opens a
     # Bluetooth manager, but the radio stack does not start on every boot.
+    # disabling the unit removes the activation alias as well, so it is put
+    # back immediately afterwards; see restore_bluez_activation_alias.
     disable_unit bluetooth.service
+    restore_bluez_activation_alias
     enable_unit greetd.service
     enable_unit ufw.service
 

@@ -81,6 +81,36 @@ else
     bad "the Bluetooth stack or manager is missing"
 fi
 
+# `systemctl disable` removes every install-time symlink, including the
+# Alias=dbus-org.bluez.service link that D-Bus activation depends on: Debian's
+# org.bluez.service names dbus-org.bluez.service as its SystemdService. A hook
+# that only disables the unit therefore leaves the radio unactivatable, and
+# Blueman reports "Failed to activate service 'org.bluez'". The restore is a
+# helper defined above main, so the order that matters is the call order inside
+# main: the alias has to be written after the disable, which deletes it, and no
+# boot-time .wants link may be recreated.
+disable_line=$(grep -nE '^[[:space:]]*disable_unit bluetooth\.service$' \
+    "${SERVICES_HOOK}" 2>/dev/null | cut -d: -f1 | head -1)
+call_line=$(grep -nE '^[[:space:]]*restore_bluez_activation_alias$' \
+    "${SERVICES_HOOK}" 2>/dev/null | cut -d: -f1 | head -1)
+if [ -z "${disable_line}" ] || [ -z "${call_line}" ]; then
+    bad "the org.bluez D-Bus activation alias is not restored after the disable"
+elif [ "${call_line}" -lt "${disable_line}" ]; then
+    bad "the org.bluez alias is restored before the disable, which deletes it"
+else
+    ok "the org.bluez D-Bus activation alias is restored after the disable"
+fi
+file_contains "the alias restore writes the D-Bus unit name" "${SERVICES_HOOK}" \
+    '^[[:space:]]*ln -sfn "\$\{unit\}" /etc/systemd/system/dbus-org\.bluez\.service$'
+file_contains "the alias targets the BlueZ unit Debian activates" "${SERVICES_HOOK}" \
+    '^[[:space:]]*local unit=/usr/lib/systemd/system/bluetooth\.service$'
+if grep -Eq 'bluetooth\.target\.wants|multi-user\.target\.wants/bluetooth\.service' \
+    "${SERVICES_HOOK}" 2>/dev/null; then
+    bad "the Bluetooth stack is wired back into a boot target"
+else
+    ok "no boot-time wants link is recreated for Bluetooth"
+fi
+
 # Security updates must be enabled without admitting ordinary distribution
 # upgrades, automatic reboots, or package removals.
 file_contains "unattended-upgrades is installed" "${LISTS}/base.list.chroot" '^unattended-upgrades$'
