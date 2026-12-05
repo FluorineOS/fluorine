@@ -110,6 +110,7 @@ Default shortcuts are bound in `~/.config/hypr/hyprland.lua`:
 | `SUPER + Alt + Arrow keys` | Resize the active window by 40 pixels |
 | `SUPER + P` | Toggle pseudo-tiling for the active window |
 | `SUPER + T` | Flip the dwindle split axis |
+| `SUPER + Tab` / `SUPER + Shift + Tab` | Cycle the windows on the current workspace |
 
 ### Workspaces
 
@@ -118,7 +119,6 @@ Default shortcuts are bound in `~/.config/hypr/hyprland.lua`:
 | `SUPER + 1..9` | Switch to workspace 1 through 9 |
 | `SUPER + 0` | Switch to workspace 10 |
 | `SUPER + Shift + 1..9` | Move active window to workspace 1 through 9 |
-| `SUPER + Tab` / `SUPER + Shift + Tab` | Cycle workspaces forward or backward |
 | `SUPER + Scroll` | Walk through existing workspaces |
 
 ### Utilities
