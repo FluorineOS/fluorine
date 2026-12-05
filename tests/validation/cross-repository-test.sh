@@ -28,7 +28,11 @@ find_repo() {
     local name=$1
     local candidate
 
-    for candidate in "${REPO}/../${name}" \
+    # This workspace's own checkouts come first: an older clone kept in the
+    # sibling or workspace layout would otherwise validate source that is not
+    # under review and report a pass for it.
+    for candidate in "${REPO}/.audit/repos/${name}" \
+        "${REPO}/../${name}" \
         "${REPO}/../../../fluorine-workspace/${name}"; do
         if [ -d "${candidate}/.git" ]; then
             printf '%s\n' "${candidate}"
