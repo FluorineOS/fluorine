@@ -120,7 +120,9 @@ the three front ends. Bluetooth runs on `bluez` with `blueman` as the panel and
 PipeWire as the audio backend, so A2DP and HSP/HFP both work. The service is
 not enabled at boot; the user's Bluetooth action starts it on demand through
 D-Bus, which needs the `dbus-org.bluez.service` alias the build hook restores
-after disabling the unit. Wi-Fi hotspots
+after disabling the unit. The `flr-bt` window scans for ten seconds, lists the
+discovered devices that are not paired yet, and reports a refused pairing in
+the window instead of leaving the list unchanged. Wi-Fi hotspots
 are NetworkManager's access point mode; whether a given card can run one
 depends on the driver, and `nmcli device wifi hotspot` reports the failure when
 it cannot.
