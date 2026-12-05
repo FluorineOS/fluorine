@@ -118,10 +118,15 @@ design decision or already the cheap option.
 - **Blur only on layer surfaces.** `decoration.blur` is enabled for Waybar,
   Fuzzel, and SwayNC panels and disabled for window surfaces, which is the
   design system's rule. Removing it would change the look, not fix a cost.
-- **Waybar polling.** `custom/power` polls every 10 s and `custom/mode` every
-  30 s. Measured above at 3.5 ms and 2.5 ms per call, which is about 0.035 % and
-  0.008 % of one core. Shortening the interval is not worth a code change, and
-  lengthening it would make a profile change take longer to appear.
+- **Waybar polling.** `custom/power` and `custom/mode` run on a 300 s safety
+  timer and refresh immediately on a signal: `flr-power cycle` sends
+  `RTMIN+11`, `flr-mode` sends `RTMIN+10`. At the previous 10 s and 30 s
+  intervals the two modules ran 11,520 polls, 60,480 process executions and
+  about 87 s of CPU a day to read two values that only those two commands
+  change; the current cadence is 576 polls, 2,592 executions and about 3.9 s a
+  day, measured by timing each command with stubbed collaborators and
+  multiplying by the configured interval. The safety timer keeps a profile
+  changed by another tool visible within five minutes.
 - **`snapperd` at boot.** It is the D-Bus API for snapper. The `flr-*` tools
   pass `--no-dbus`, so nothing in the image needs it resident, but it is small,
   it is Debian's packaged default, and a user running `snapper` without

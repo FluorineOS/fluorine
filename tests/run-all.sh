@@ -158,7 +158,11 @@ while IFS= read -r suite; do
 done < <(find "${VALIDATION}" -maxdepth 1 -name '*-test.sh' -type f | LC_ALL=C sort)
 
 desktop=""
-for candidate in "${REPO}/../fluorine-desktop" \
+# The workspace's own checkouts come first: a maintainer may also keep an
+# older clone in the sibling or workspace layout, and running that one reports
+# a pass for code that is not in the tree under review.
+for candidate in "${REPO}/.audit/repos/fluorine-desktop" \
+    "${REPO}/../fluorine-desktop" \
     "${REPO}/../../../fluorine-workspace/fluorine-desktop"; do
     if [ -x "${candidate}/tests/run-tests.sh" ] || [ -r "${candidate}/tests/run-tests.sh" ]; then
         desktop="${candidate}"
@@ -167,6 +171,7 @@ for candidate in "${REPO}/../fluorine-desktop" \
 done
 
 if [ -n "${desktop}" ]; then
+    printf 'desktop suite: %s\n\n' "${desktop}"
     run_suite "${desktop}/tests/run-tests.sh" "fluorine-desktop/tests"
 fi
 
