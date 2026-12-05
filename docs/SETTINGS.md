@@ -26,6 +26,7 @@ equivalent write the same state; nothing in `flr-settings` reimplements a subsys
 | Bluetooth devices | Settings > Connectivity, Waybar module | `flr-bt` (GTK, over `bluetoothctl`); Blueman from the launcher; `flr-tui bluetoothctl` in a terminal |
 | Volume and mute | Settings > Audio, media keys | `wpctl`; `flr-osd` reports key changes |
 | Audio routing | Settings > Audio > Open mixer, or the Waybar audio module | `pavucontrol`; PipeWire/WirePlumber |
+| Theme | `flr-themes` from the launcher, or `flr-theme set <name>` | `flr-theme`; rewrites the GTK token layer, the Qt palette, Fuzzel, hyprlock, and the Hyprland border, and reloads Waybar and SwayNC |
 | Do Not Disturb | Settings > Notifications | `swaync-client --dnd-on/--dnd-off` |
 | Power profile | Settings > Power, Waybar power badge | `power-profiles-daemon` |
 | Battery state | Settings > Power | read-only from `/sys/class/power_supply` |

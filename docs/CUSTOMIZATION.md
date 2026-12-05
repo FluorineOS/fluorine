@@ -39,7 +39,7 @@ and it is also why an existing user does not automatically receive a changed def
 | Launcher | `~/.config/fuzzel/fuzzel.ini` | Edit directly |
 | Notifications | `~/.config/swaync/style.css`; behaviour in `~/.config/swaync/config.json` | Edit directly; `swaync-client --reload-css` after a style change |
 | Fonts | No font file | Install font packages; select the family in kitty, Waybar CSS, or the desktop's font settings |
-| Themes | `fluorine-artwork` package | GTK/Qt theming is shipped; do not edit package assets, override per application |
+| Themes | `fluorine-artwork` theme packs, `~/.config/fluorine/tokens.css` | Switch with `flr-themes` or `flr-theme set <name>`; it rewrites only the colour keys, so a font, padding, or keybind edit survives a theme change |
 | Default applications | `~/.config/mimeapps.list` | Edit directly; `/etc/xdg/mimeapps.list` is the fallback |
 | User scripts | `~/.local/bin` | Put an executable there; it is first on the session `PATH` |
 
