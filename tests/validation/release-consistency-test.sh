@@ -195,13 +195,21 @@ fi
 # is deliberately unsigned, so a release body that promises a shim contradicts
 # auto/config and bootloader.conf. The phrase is matched exactly: the corrected
 # notes mention that there is no shim, and a looser pattern would flag them.
-if grep -q 'shim-based' "${workflow}"; then
+#
+# The workflow now takes the body from docs/RELEASE_NOTES_<version>.md, so the
+# text to check is the file the tag would publish, not the workflow that
+# assembles it.
+notes_source="${REPO}/docs/RELEASE_NOTES_${version}.md"
+[ -f "${notes_source}" ] || notes_source="${REPO}/docs/RELEASE_NOTES_GENERIC.md"
+[ -f "${notes_source}" ] || notes_source="${workflow}"
+
+if grep -q 'shim-based' "${notes_source}"; then
     bad "release notes claim a shim-based boot path that the image does not build"
 else
     ok "release notes do not promise a shim-based boot path"
 fi
 
-if grep -qF 'Secure Boot must be' "${workflow}"; then
+if grep -qF 'Secure Boot must be' "${notes_source}"; then
     ok "release notes state the Secure Boot requirement"
 else
     bad "release notes do not tell the user Secure Boot has to be disabled"
