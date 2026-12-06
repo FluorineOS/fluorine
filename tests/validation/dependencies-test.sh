@@ -50,7 +50,7 @@ text = docs.read_text(encoding="utf-8")
 
 # --- Manifest inventory ---------------------------------------------------
 
-manifests = sorted(lists.glob("*.list.chroot"))
+manifests = sorted(lists.glob("*.list.chroot*"))
 if not manifests:
     bad("no package manifests found")
 else:
@@ -76,8 +76,9 @@ for manifest in manifests:
         ok(f"{manifest.name} names are valid Debian package names")
 
 # The document states the count per manifest; a drift means the inventory lies.
+# A list can carry a pass suffix (`_install`, `_live`), so the row name allows one.
 documented = dict(
-    re.findall(r"^\| `([a-z-]+\.list\.chroot)` \| (\d+) \|", text, re.M)
+    re.findall(r"^\| `([a-z-]+\.list\.chroot(?:_[a-z]+)?)` \| (\d+) \|", text, re.M)
 )
 for name, names in sorted(packages.items()):
     count = documented.get(name)

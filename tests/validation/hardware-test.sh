@@ -34,7 +34,7 @@ bad() {
 
 # Print every package name across all lists, one per line.
 all_packages() {
-    grep -h -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "${LISTS}"/*.list.chroot 2>/dev/null |
+    grep -h -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "${LISTS}"/*.list.chroot* 2>/dev/null |
         sed -e 's/[[:space:]]*$//'
 }
 
@@ -163,7 +163,7 @@ else
 fi
 
 # Every non-comment line must look like a package name and not a pin or option.
-malformed=$(grep -h -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "${LISTS}"/*.list.chroot |
+malformed=$(grep -h -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "${LISTS}"/*.list.chroot* |
     grep -v -E '^[a-z0-9][a-z0-9+.-]*$')
 
 if [ -z "${malformed}" ]; then

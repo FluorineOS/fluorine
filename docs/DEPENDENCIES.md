@@ -21,7 +21,13 @@ time; `build-info.txt` records the versions that were actually installed.
 | `hardware.list.chroot` | 34 | Firmware, microcode, wireless, VA-API and Vulkan, audio capture, storage, power, printing, accessibility |
 | `hyprland.list.chroot` | 32 | Hyprland and its session tools, CJK input methods, screen recording and clipboard persistence, portals, greeter, bar, launcher, file manager |
 | `installer.list.chroot` | 15 | Calamares, GRUB EFI, live-boot, LUKS, Btrfs, filesystem tools, os-prober, squashfs-tools |
-| `fluorine.list.chroot` | 5 | The three project packages, `cryptsetup-initramfs`, and `snapper` |
+| `fluorine.list.chroot_install` | 5 | The three project packages, `cryptsetup-initramfs`, and `snapper` |
+
+The `_install` suffix is a live-build pass selector: those five names come from
+`config/packages.chroot`, and live-build consumes that local repository during the
+install pass, so a list that asked for them again in the live pass would fail with
+no installation candidate. The packages are installed once, in the same chroot the
+live system is built from.
 
 No package appears in more than one manifest. Some entries are also declared in
 `fluorine-desktop`'s `Depends` (`git`, `jq`, `python3`, `udisks2`, `polkitd`, `sudo`);

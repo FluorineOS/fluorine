@@ -217,7 +217,7 @@ fi
 # --- Package manifests ----------------------------------------------------
 
 invalid=""
-for list in "${LISTS}"/*.list.chroot; do
+for list in "${LISTS}"/*.list.chroot*; do
     [ -r "${list}" ] || continue
     list_name=$(basename -- "${list}")
     while IFS= read -r line; do
@@ -237,7 +237,7 @@ else
     bad "package lines that are not plain names:${invalid}"
 fi
 
-duplicates=$(cat "${LISTS}"/*.list.chroot |
+duplicates=$(cat "${LISTS}"/*.list.chroot* |
     grep -vE '^[[:space:]]*(#|$)' | tr -d '[:space:]' | sort | uniq -d)
 
 if [ -z "${duplicates}" ]; then
@@ -248,7 +248,7 @@ fi
 
 if [ -n "${DESKTOP}" ] &&
     grep -qF 'mesa-utils' "${DESKTOP}/debian/control" &&
-    ! grep -rqxF 'mesa-utils' "${LISTS}"/*.list.chroot; then
+    ! grep -rqxF 'mesa-utils' "${LISTS}"/*.list.chroot*; then
     ok "mesa-utils is owned by fluorine-desktop, not duplicated in the image manifest"
 else
     bad "mesa-utils is missing from fluorine-desktop or duplicated in an image manifest"
@@ -261,7 +261,7 @@ calamares snapper btrfs-progs cryptsetup-initramfs network-manager bluez
 pipewire-audio ufw zram-tools xdg-desktop-portal-hyprland"
 missing_required=""
 for package in ${required}; do
-    if ! grep -rqxF -- "${package}" "${LISTS}"/*.list.chroot; then
+    if ! grep -rqxF -- "${package}" "${LISTS}"/*.list.chroot*; then
         missing_required="${missing_required} ${package}"
     fi
 done
