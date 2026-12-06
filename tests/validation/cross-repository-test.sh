@@ -11,7 +11,7 @@ REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 PASS=0
 FAIL=0
 shopt -s nullglob
-EXPECTED_RELEASE_SHA256=f6668c7f866b2cafa14e86114dc0ef1c8e6b405fd63fd65460fde2ea8997ba7c
+EXPECTED_RELEASE_SHA256=bce11aaaa52c8da7b63501b743b28687ed9bd04c856ea9ad615cd20dc1d6682a
 EXPECTED_ARCHIVE_FINGERPRINT=DCF8D117141143E65F930B55206E495540B36253
 
 ok() {
@@ -144,7 +144,7 @@ if [[ "${readme_digest}" =~ ^[a-f0-9]{64}$ ]] &&
     [ "${readme_digest}" = "${EXPECTED_RELEASE_SHA256}" ]; then
     ok "README release digest is canonical and exactly 64 hexadecimal characters"
 else
-    bad "README release digest is malformed or differs from the canonical v0.3.0 digest"
+    bad "README release digest is malformed or differs from the canonical release digest"
 fi
 if [ "${website_digest}" = "${readme_digest}" ]; then
     ok "website and README use the same release digest"

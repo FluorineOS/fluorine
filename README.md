@@ -5,7 +5,7 @@
 FluorineOS is a Debian 13 workstation distribution with the Hyprland 0.55 Wayland compositor
 and an offline Calamares installer.
 
-[Website][website] | [Release 0.3.0][releasetag] | [APT Repository][apt] | [Issues][issues] | [CI][ci]
+[Website][website] | [Release 0.4.0][releasetag] | [APT Repository][apt] | [Issues][issues] | [CI][ci]
 
 ## Download and Verify
 
@@ -14,19 +14,19 @@ releases.
 
 | Item | Value |
 | --- | --- |
-| Release version | `0.3.0` |
-| Image file | [`FluorineOS-0.3.0-amd64.iso`][iso] |
-| Checksum file | [`FluorineOS-0.3.0-amd64.iso.sha256`][sum] |
+| Release version | `0.4.0` |
+| Image file | [`FluorineOS-0.4.0-amd64.iso`][iso] |
+| Checksum file | [`FluorineOS-0.4.0-amd64.iso.sha256`][sum] |
 | Release page | [FluorineOS Releases][releases] |
-| Image size | `1763039232` bytes (1.64 GiB) |
-| SHA-256 | `f6668c7f866b2cafa14e86114dc0ef1c8e6b405fd63fd65460fde2ea8997ba7c` |
+| Image size | `1966788608` bytes (1.83 GiB) |
+| SHA-256 | `bce11aaaa52c8da7b63501b743b28687ed9bd04c856ea9ad615cd20dc1d6682a` |
 
 Download both files, then verify cryptographic integrity:
 
 ```sh
-curl -LO https://github.com/FluorineOS/fluorine/releases/download/v0.3.0/FluorineOS-0.3.0-amd64.iso
-curl -LO https://github.com/FluorineOS/fluorine/releases/download/v0.3.0/FluorineOS-0.3.0-amd64.iso.sha256
-sha256sum -c FluorineOS-0.3.0-amd64.iso.sha256
+curl -LO https://github.com/FluorineOS/fluorine/releases/download/v0.4.0/FluorineOS-0.4.0-amd64.iso
+curl -LO https://github.com/FluorineOS/fluorine/releases/download/v0.4.0/FluorineOS-0.4.0-amd64.iso.sha256
+sha256sum -c FluorineOS-0.4.0-amd64.iso.sha256
 ```
 
 The command prints `OK` when the image matches the digest above.
@@ -161,7 +161,7 @@ the installed system has a signed boot chain.
 Write the verified ISO image to a USB flash drive using `dd`:
 
 ```sh
-sudo dd if=FluorineOS-0.3.0-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+sudo dd if=FluorineOS-0.4.0-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
 Replace `/dev/sdX` with the target block device node.
@@ -193,7 +193,7 @@ qemu-system-x86_64 \
   -vga none \
   -device virtio-vga \
   -display gtk \
-  -cdrom FluorineOS-0.3.0-amd64.iso
+  -cdrom FluorineOS-0.4.0-amd64.iso
 ```
 
 The GTK display uses no 3D acceleration by default, including under WSLg.
@@ -210,7 +210,7 @@ qemu-system-x86_64 \
   -bios /usr/share/ovmf/OVMF.fd \
   -vga std \
   -display gtk \
-  -cdrom FluorineOS-0.3.0-amd64.iso
+  -cdrom FluorineOS-0.4.0-amd64.iso
 ```
 
 ## Repositories
@@ -279,9 +279,9 @@ for the full text.
 [websiterepo]: https://github.com/FluorineOS/fluorine-website
 [main]: https://github.com/FluorineOS/fluorine
 [releases]: https://github.com/FluorineOS/fluorine/releases/latest
-[releasetag]: https://github.com/FluorineOS/fluorine/releases/tag/v0.3.0
-[iso]: https://github.com/FluorineOS/fluorine/releases/download/v0.3.0/FluorineOS-0.3.0-amd64.iso
-[sum]: https://github.com/FluorineOS/fluorine/releases/download/v0.3.0/FluorineOS-0.3.0-amd64.iso.sha256
+[releasetag]: https://github.com/FluorineOS/fluorine/releases/tag/v0.4.0
+[iso]: https://github.com/FluorineOS/fluorine/releases/download/v0.4.0/FluorineOS-0.4.0-amd64.iso
+[sum]: https://github.com/FluorineOS/fluorine/releases/download/v0.4.0/FluorineOS-0.4.0-amd64.iso.sha256
 [apt]: https://fluorineos.github.io/apt-repo
 [issues]: https://github.com/FluorineOS/fluorine/issues
 [ci]: https://github.com/FluorineOS/fluorine/actions/workflows/validation.yml

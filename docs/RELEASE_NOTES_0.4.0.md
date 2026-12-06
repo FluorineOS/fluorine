@@ -160,15 +160,16 @@ repository `README.md`.
 
 ## Qualification
 
-The published image passed the automated gates that the release workflow runs
-before upload: the UEFI firmware handoff under OVMF, and a headless live boot
-that reaches `graphical.target` with no kernel panic or squashfs error, plus a
-component check that compares the image's package versions with the staged
-packages.
+The published image was built from commit `2eabfb3` and passed the gates this
+repository runs before upload: the UEFI firmware handoff under OVMF, a headless
+live boot that reaches `graphical.target` with no kernel panic or squashfs
+error, and a component check that compares all seven version sources in the
+image with `VERSION`, plus the three staged packages with the versions the image
+ships. Both boot gates ran under software emulation, without KVM or a display.
 
 The interactive desktop session, the Calamares install flow and the installed
 system were not exercised for this build: this environment has no display and
 no hardware-assisted virtualisation, so an automated install cannot be driven.
 The installer configuration, the module sequence and the package contents are
-covered by the static validation suites (28 suites, 1,097 checks). Treat the
+covered by the static validation suites (28 suites, 1,096 checks). Treat the
 install flow as untested for this release and report anything unexpected.

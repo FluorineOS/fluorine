@@ -166,7 +166,7 @@ fi
 # digest, and it must equal the canonical digest of the release it describes.
 # A truncated or corrupted digest fails both checks; it can never pass while
 # the surrounding prose looks consistent.
-release_sha256_expected="f6668c7f866b2cafa14e86114dc0ef1c8e6b405fd63fd65460fde2ea8997ba7c"
+release_sha256_expected="bce11aaaa52c8da7b63501b743b28687ed9bd04c856ea9ad615cd20dc1d6682a"
 release_sha256_published=$(sed -n 's/^| SHA-256 | `\([^`]*\)` |$/\1/p' "${REPO}/README.md" | head -n 1 || true)
 
 if [[ "${release_sha256_published}" =~ ^[a-f0-9]{64}$ ]]; then
