@@ -52,16 +52,17 @@ All configured sources use HTTPS. APT also verifies Debian metadata against
 origin and `trixie-backports` codename at priority 100, matching Debian's
 not-automatic backports default. It applies only to the Hyprland dependency
 family: `hyprland*`, `hypridle*`, `hyprlock*`, `libaquamarine*`, `libhypr*`,
-`xdg-desktop-portal-hyprland`, `wayland-protocols`, `libxkbcommon*`, and
-`libxkbregistry0`. Everything else keeps ordinary trixie resolution. The `.binary` copies are identical
+`xdg-desktop-portal-hyprland`, and `wayland-protocols`.
+Everything else keeps ordinary trixie resolution. The `.binary` copies are identical
 and apply to the binary stage.
 
 That priority cannot install `libxkbcommon0`: Hyprland 0.55 requires 1.12.3 or
 newer, trixie ships 1.7.0, and apt will not select a priority-100 candidate over
 the installed copy, so the solver calls the dependency unsatisfiable. The
-`libxkbcommon0` and `libxkbcommon-x11-0` names therefore carry a second stanza
-at the standard backports priority of 500; every other name and every other
-package keeps the not-automatic default.
+`libxkbcommon0`, `libxkbcommon-x11-0` and `libxkbregistry0` names therefore carry their own stanza
+at the standard backports priority of 500. APT applies the first paragraph that
+matches a package name, so that stanza comes first in the file; every other name
+and every other package keeps the not-automatic default.
 
 ### Project archive trust
 

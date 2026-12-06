@@ -34,7 +34,7 @@ Three sources, and only three:
 | Source | Suite | Trust |
 | --- | --- | --- |
 | Debian | `trixie` | Debian archive keyring |
-| Debian backports | `trixie-backports`, priority 100 for the named package list (500 for the two `libxkbcommon` libraries Hyprland requires) and verified Debian Backports identity | Debian archive keyring |
+| Debian backports | `trixie-backports`, priority 100 for the named package list (500 for the three `libxkbcommon` libraries the desktop requires) and verified Debian Backports identity | Debian archive keyring |
 | FluorineOS | `trixie` on `https://fluorineos.github.io/apt-repo` | `Signed-By` a single key shipped by `fluorine-keyring`; `fluorine-*` packages pinned to Origin `FluorineOS`, Codename `trixie` |
 
 The backports pin is a name list (`hyprland*`, `hypridle*`, `hyprlock*`,

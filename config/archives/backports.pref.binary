@@ -1,14 +1,16 @@
 # hyprland 0.55 from backports depends on libxkbcommon0 (>= 1.12.3), and trixie
 # ships 1.7.0. APT picks the first paragraph that matches a package name, and a
 # glob such as libxkbcommon* matches too, so this exact-name stanza has to come
-# first and the family glob below no longer names these two libraries. At the
+# first and the family glob below no longer names these libraries. At the
 # not-automatic priority they would stay at 100, apt would refuse the backports
-# candidate over the installed copy, and hyprland's dependency would be
-# unsatisfiable, which stops the image from building at all.
-Package: libxkbcommon0 libxkbcommon-x11-0
+# candidates over the installed copies, and hyprland's dependency would be
+# unsatisfiable, which stops the image from building at all. libxkbregistry0 is
+# here because it depends on one exact libxkbcommon0 version: leaving it at 100
+# holds the old libxkbcommon back and waybar's dependency then fails instead.
+Package: libxkbcommon0 libxkbcommon-x11-0 libxkbregistry0
 Pin: release o=Debian Backports,n=trixie-backports
 Pin-Priority: 500
 
-Package: hyprland* hypridle* hyprlock* libaquamarine* libhypr* xdg-desktop-portal-hyprland wayland-protocols libxkbregistry0
+Package: hyprland* hypridle* hyprlock* libaquamarine* libhypr* xdg-desktop-portal-hyprland wayland-protocols
 Pin: release o=Debian Backports,n=trixie-backports
 Pin-Priority: 100
