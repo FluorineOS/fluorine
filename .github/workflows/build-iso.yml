@@ -223,6 +223,30 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Resolve the release notes
+        # The release body lives in the repository, not in this workflow. Use
+        # docs/RELEASE_NOTES_<version>.md when the tag has one, and the generic
+        # body otherwise. __VERSION__ is replaced with the resolved version.
+        id: notes
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          set -euo pipefail
+          body="docs/RELEASE_NOTES_${VERSION}.md"
+          if [ ! -f "${body}" ]; then
+            body="docs/RELEASE_NOTES_GENERIC.md"
+            printf 'No release notes for %s; using %s\n' "${VERSION}" "${body}" >&2
+          else
+            printf 'Release body taken from %s\n' "${body}" >&2
+          fi
+          {
+            printf 'body<<FLUORINE_RELEASE_NOTES\n'
+            sed "s/__VERSION__/${VERSION}/g" "${body}"
+            printf '\nFLUORINE_RELEASE_NOTES\n'
+          } >> "${GITHUB_OUTPUT}"
+
       - name: Publish the GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
@@ -232,47 +256,7 @@ jobs:
           draft: false
           prerelease: false
           fail_on_unmatched_files: true
-          body: |
-            FluorineOS ${{ steps.version.outputs.value }} (amd64)
-
-            Live image built from the Debian 13 (trixie) live-build tree, with the
-            Hyprland session, Calamares installer, and the fluorine-desktop,
-            fluorine-artwork, and fluorine-keyring packages.
-
-            Every published image passed two automated checks before upload:
-
-            - UEFI firmware handoff: OVMF started the ISO boot entry.
-            - Headless live boot: the kernel, initramfs, and squashfs mounted, the
-              system reached graphical.target, and the log was free of kernel
-              panics and squashfs errors.
-
-            Highlights in this release:
-
-            - flr-doctor reports session, font, keyring, and APT repository health
-              with a plain summary of OK, WARN, and INFO findings.
-            - A one-time first-login guide shows the Hyprland keybindings and then
-              leaves a marker so it never repeats.
-            - Waybar exposes network, Bluetooth, and power profile controls, and
-              kanshi applies display layouts when monitors are connected.
-            - Signed APT repository for in-place upgrades at
-              https://fluorineos.github.io/apt-repo
-
-            Existing installations upgrade in place:
-
-                apt update
-                apt upgrade
-
-            Verify the download before writing it to media:
-
-                sha256sum -c FluorineOS-${{ steps.version.outputs.value }}-amd64.iso.sha256
-
-            The image ships an unsigned UEFI boot chain. Secure Boot must be
-            disabled in firmware before either the medium or the installed system
-            will boot; there is no shim and no signed GRUB. The bootloader menu
-            offers a "Safe Graphics" entry for GPUs that cannot provide a
-            hardware-accelerated renderer.
-
-            Documentation and downloads: https://fluorineos.pages.dev
+          body: ${{ steps.notes.outputs.body }}
           files: |
             FluorineOS-${{ steps.version.outputs.value }}-amd64.iso
             FluorineOS-${{ steps.version.outputs.value }}-amd64.iso.sha256
