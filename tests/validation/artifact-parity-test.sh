@@ -30,6 +30,27 @@ trap 'rm -rf "${TMP}"' EXIT
 PASS=0
 FAIL=0
 
+# The executable bit is a fact about the commit, not about the checkout. A
+# Windows or drvfs working tree reports every file as executable, so a
+# filesystem test passed locally while CI refused the same commit. Ask the
+# index first and fall back to the filesystem only outside a checkout.
+index_mode() {
+    local path=$1
+    local relative=${path#"${REPO}/"}
+    git -C "${REPO}" ls-files -s -- "${relative}" 2>/dev/null | awk 'NR == 1 {print $1}'
+}
+
+committed_executable() {
+    local path=$1
+    local mode
+    mode=$(index_mode "${path}")
+    if [ -n "${mode}" ]; then
+        [ "${mode}" = "100755" ]
+    else
+        [ -x "${path}" ]
+    fi
+}
+
 ok() {
     PASS=$((PASS + 1))
     printf 'PASS  %s\n' "$1"
@@ -42,8 +63,8 @@ bad() {
 
 # --- A. The manifest reads the staged packages -----------------------------
 
-if [ -x "${MANIFEST}" ]; then
-    ok "the staged-package manifest is executable"
+if committed_executable "${MANIFEST}"; then
+    ok "the staged-package manifest is executable in the commit"
 else
     bad "scripts/validation/staged-packages.sh is missing or not executable"
 fi

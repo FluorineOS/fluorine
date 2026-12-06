@@ -89,7 +89,8 @@ else
 fi
 
 ARTWORK=""
-for candidate in "${REPO}/../fluorine-artwork" \
+for candidate in "${REPO}/.audit/repos/fluorine-artwork" \
+    "${REPO}/../fluorine-artwork" \
     "${REPO}/../../../fluorine-workspace/fluorine-artwork"; do
     if [ -d "${candidate}/calamares" ]; then
         ARTWORK="${candidate}"
