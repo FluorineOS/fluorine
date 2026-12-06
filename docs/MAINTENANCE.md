@@ -34,13 +34,15 @@ Three sources, and only three:
 | Source | Suite | Trust |
 | --- | --- | --- |
 | Debian | `trixie` | Debian archive keyring |
-| Debian backports | `trixie-backports`, priority 100 for the named package list and verified Debian Backports identity | Debian archive keyring |
+| Debian backports | `trixie-backports`, priority 100 for the named package list (500 for the two `libxkbcommon` libraries Hyprland requires) and verified Debian Backports identity | Debian archive keyring |
 | FluorineOS | `trixie` on `https://fluorineos.github.io/apt-repo` | `Signed-By` a single key shipped by `fluorine-keyring`; `fluorine-*` packages pinned to Origin `FluorineOS`, Codename `trixie` |
 
 The backports pin is a name list (`hyprland*`, `hypridle*`, `hyprlock*`,
 `libhypr*`, `xdg-desktop-portal-hyprland`, and the few libraries those need), not
 a blanket preference. Priority 100 leaves ordinary Debian package selection
 unchanged; verify with `apt-cache policy hyprland` and `apt-cache policy bash`.
+`libxkbcommon0` and `libxkbcommon-x11-0` sit at 500 in their own stanza, because
+Hyprland 0.55 needs a newer `libxkbcommon` than trixie carries.
 
 ## How an upgrade runs
 

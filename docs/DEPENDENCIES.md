@@ -56,6 +56,13 @@ family: `hyprland*`, `hypridle*`, `hyprlock*`, `libaquamarine*`, `libhypr*`,
 `libxkbregistry0`. Everything else keeps ordinary trixie resolution. The `.binary` copies are identical
 and apply to the binary stage.
 
+That priority cannot install `libxkbcommon0`: Hyprland 0.55 requires 1.12.3 or
+newer, trixie ships 1.7.0, and apt will not select a priority-100 candidate over
+the installed copy, so the solver calls the dependency unsatisfiable. The
+`libxkbcommon0` and `libxkbcommon-x11-0` names therefore carry a second stanza
+at the standard backports priority of 500; every other name and every other
+package keeps the not-automatic default.
+
 ### Project archive trust
 
 The archive is a `reprepro` tree published as static files by GitHub Pages. Releases are
