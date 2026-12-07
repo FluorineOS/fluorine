@@ -16,3 +16,5 @@ config/hooks/** text eol=lf
 config/bootloaders/** text eol=lf
 tests/** text eol=lf
 docs/** text eol=lf
+
+*.png binary
