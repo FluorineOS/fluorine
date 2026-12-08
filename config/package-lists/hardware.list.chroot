@@ -69,6 +69,12 @@ mesa-vulkan-drivers
 pipewire-alsa
 v4l-utils
 
+# Panels attach to the bar with a layer surface instead of floating in the
+# middle of the screen, which is what gtk4-layer-shell provides. The GTK3
+# binding (libgtk-layer-shell0) already arrives with Waybar.
+gir1.2-gtk4layershell-1.0
+libgtk4-layer-shell0
+
 # Storage. udisks2 is what Thunar's volume manager talks to for removable
 # media, and exfatprogs formats the exFAT sticks that ship pre-formatted.
 udisks2
