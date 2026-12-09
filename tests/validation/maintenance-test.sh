@@ -69,7 +69,13 @@ file_contains "flr-update refreshes metadata first" "${UPDATE}" 'apt-get update'
 file_contains "flr-update previews the upgrade" "${UPDATE}" 'apt-get -s upgrade'
 file_contains "flr-update snapshots before applying" "${UPDATE}" 'flr-snapshot create pre-update'
 file_contains "a failed snapshot aborts the upgrade" "${UPDATE}" 'pre-update snapshot failed'
-file_contains "flr-update applies upgrades" "${UPDATE}" 'apt-get upgrade'
+# The apply path carries apt options (the dpkg lock timeout), so match any
+# apt-get upgrade invocation that is not the dry-run preview above.
+if grep -E 'apt-get .*upgrade' "${UPDATE}" 2>/dev/null | grep -qv -- '-s '; then
+    ok "flr-update applies upgrades"
+else
+    bad "flr-update applies upgrades"
+fi
 file_contains "flr-update checks free space" "${UPDATE}" 'df -Pk /'
 file_contains "the free-space floor is one GiB" "${UPDATE}" '1048576'
 file_contains "flr-update names the repair sequence" "${UPDATE}" 'dpkg --configure -a'

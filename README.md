@@ -61,9 +61,12 @@ FluorineOS builds directly on Debian 13 (`trixie`) with Hyprland pinned from the
 
 | Package | Version | Contents |
 | --- | --- | --- |
-| `fluorine-desktop` | `0.18.10` | Hyprland configuration and `flr-*` utilities |
-| `fluorine-artwork` | `0.9.3` | Wallpapers, icons, themes, and Calamares branding |
-| `fluorine-keyring` | `0.0.2` | Signing key and APT source definition |
+| `fluorine-desktop` | `0.18.14` | Hyprland configuration and `flr-*` utilities |
+| `fluorine-artwork` | `0.9.4` | Wallpapers, icons, themes, and Calamares branding |
+| `fluorine-keyring` | `0.0.4` | Signing key and APT source definition |
+
+The table lists the packages in the published 0.4.0 image. Installed systems
+receive current packages from the signed APT archive.
 
 ## Design Tokens
 

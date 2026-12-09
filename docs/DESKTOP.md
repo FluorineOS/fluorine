@@ -86,29 +86,33 @@ that reason.
 
 ## First login
 
-The first session differs between the live medium and the installed system, and
-`flr-onboard` decides which one to show from `/run/live`, the same marker the
-greetd drop-in and the live session profile already use.
+`flr-onboard` runs once per account at session start and opens the welcome
+window, `flr-welcome`. The window itself decides what to show: it reads
+`/run/live`, the same marker the greetd drop-in and the live session profile
+use, and adds the live-only panel and install action when it is present.
+Dismissing the window writes `~/.local/state/fluorine/welcomed`, so a launch
+that fails is retried next login instead of the introduction silently never
+appearing.
 
-- **Live medium.** One notification, once per boot: `SUPER + Escape` opens the
-  system menu and `SUPER + D` opens the launcher, where **Install FluorineOS**
-  starts the installer; `SUPER + /` lists every keybinding. The marker lives in the live user's home, which the
-  next boot recreates, so the card returns on the next live boot and never
-  appears on an installed system. The keybind cheat sheet is deliberately not
-  shown here: the live session has one job, and a wall of binds delays it.
-- **Installed system.** The first login opens the keybind cheat sheet once, then
-  writes `~/.local/state/fluorine/onboarded`.
+- **Live medium.** The window adds a *Running from the live medium* panel and an
+  **Install FluorineOS** button that starts Calamares; the same installer is a
+  pinned desktop tile and an entry in the system menu (`SUPER + Escape`) and the
+  launcher (`SUPER + D`). The live user's home is recreated on the next boot, so
+  the window returns on every live boot and never appears on an installed
+  system.
+- **Installed system.** The same window summarises the desktop, lists the
+  shortcuts worth knowing, and points at Settings and the system menu. Once it
+  is closed the marker keeps it from appearing again.
 
-The installer is in the launcher and the system menu. Fuzzel lists
-`/usr/local/share/applications/calamares.desktop`, installed on the live medium
-as **Install FluorineOS**; it runs `sudo /usr/bin/calamares` under the live
-sudoers grant. `flr-ctl` gates the same action on `/run/live`, which is why the
-system menu shows it only there. The local entry overrides Calamares' packaged
-`calamares.desktop`, whose polkit launch has no matching rule in this image and
-would fail. No desktop icon is shipped: Hyprland draws no desktop, so a file in
-`~/Desktop` would not be discoverable. `installer-cleanup` removes the launcher
-entry, the live session shims, and the installer itself from the installed
-system.
+The installer is in the launcher, the system menu and the live welcome window.
+Fuzzel lists `/usr/local/share/applications/calamares.desktop`, installed on the
+live medium as **Install FluorineOS**; it runs `sudo /usr/bin/calamares` under
+the live sudoers grant. `flr-ctl` gates the same action on `/run/live`, which is
+why the system menu shows it only there. The local entry overrides Calamares'
+packaged `calamares.desktop`, whose polkit launch has no matching rule in this
+image and would fail. `installer-cleanup` removes the launcher entry, the live
+desktop shortcut, the live session shims and the installer itself from the
+installed system.
 
 Nothing on this path needs the network, an account, or a telemetry call. Help
 after the first login is in the system menu as well: **Keybinding Cheatsheet**

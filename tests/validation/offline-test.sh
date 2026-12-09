@@ -90,9 +90,9 @@ else
         ok "no shipped desktop configuration references a remote URL"
     fi
 
-    if grep -q '"format-disconnected": "OFFLINE"' \
+    if grep -Eq '"format-disconnected": "(OFF|OFFLINE)"' \
         "${DESKTOP}/skel/.config/waybar/config.jsonc" 2>/dev/null; then
-        ok "the bar labels a disconnected session as OFFLINE"
+        ok "the bar labels a disconnected session explicitly"
     else
         bad "the bar has no explicit disconnected label"
     fi

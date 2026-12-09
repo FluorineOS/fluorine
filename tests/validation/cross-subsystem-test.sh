@@ -224,9 +224,20 @@ fi
 mode_gaps_in=$(sed -n 's/^readonly work_gaps_in=\([0-9]\{1,\}\)$/\1/p' "${DESKTOP}/bin/flr-mode")
 mode_gaps_out=$(sed -n 's/^readonly work_gaps_out=\([0-9]\{1,\}\)$/\1/p' "${DESKTOP}/bin/flr-mode")
 mode_border=$(sed -n 's/^readonly work_border=\([0-9]\{1,\}\)$/\1/p' "${DESKTOP}/bin/flr-mode")
-hypr_gaps_in=$(sed -n 's/^[[:space:]]*gaps_in[[:space:]]*=[[:space:]]*\([0-9]\{1,\}\),\?$/\1/p' "${HYPR}")
-hypr_gaps_out=$(sed -n 's/^[[:space:]]*gaps_out[[:space:]]*=[[:space:]]*\([0-9]\{1,\}\),\?$/\1/p' "${HYPR}")
-hypr_border=$(sed -n 's/^[[:space:]]*border_size[[:space:]]*=[[:space:]]*\([0-9]\{1,\}\),\?$/\1/p' "${HYPR}")
+# Only the general block is the session default: window and workspace rules
+# below it also set border_size or gaps, and a rule for a borderless overlay
+# is not the geometry the work profile restores.
+hypr_general=$(awk '
+    /^[[:space:]]*general[[:space:]]*=[[:space:]]*\{/ { inside = 1; next }
+    inside && /^[[:space:]]*\},?[[:space:]]*$/        { inside = 0 }
+    inside
+' "${HYPR}")
+hypr_gaps_in=$(printf '%s\n' "${hypr_general}" |
+    sed -n 's/^[[:space:]]*gaps_in[[:space:]]*=[[:space:]]*\([0-9]\{1,\}\),\?$/\1/p')
+hypr_gaps_out=$(printf '%s\n' "${hypr_general}" |
+    sed -n 's/^[[:space:]]*gaps_out[[:space:]]*=[[:space:]]*\([0-9]\{1,\}\),\?$/\1/p')
+hypr_border=$(printf '%s\n' "${hypr_general}" |
+    sed -n 's/^[[:space:]]*border_size[[:space:]]*=[[:space:]]*\([0-9]\{1,\}\),\?$/\1/p')
 
 if [ "${mode_gaps_in}" = "${hypr_gaps_in}" ] &&
     [ "${mode_gaps_out}" = "${hypr_gaps_out}" ] &&
@@ -462,7 +473,7 @@ if grep -q '/run/live' "${PROFILE_D}" &&
     grep -q 'ConditionPathExists=!/run/live' \
         "${REPO}/config/includes.chroot/etc/systemd/system/greetd.service.d/live-session.conf" &&
     grep -q '/run/live' "${DESKTOP}/bin/flr-ctl" &&
-    grep -q '/run/live' "${DESKTOP}/bin/flr-onboard"; then
+    grep -q '/run/live' "${DESKTOP}/bin/flr-welcome"; then
     ok "live detection uses the same /run/live marker everywhere"
 else
     bad "a component detects the live medium differently from the others"

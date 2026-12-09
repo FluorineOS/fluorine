@@ -13,7 +13,7 @@ equivalent write the same state; nothing in `flr-settings` reimplements a subsys
 | Window gaps, border width | Settings > Appearance, `flr-config set` | `flr-config` to `hyprctl keyword` |
 | Workstation mode | Settings > Workstation, `SUPER + M` | `flr-mode` |
 | Idle lock timeout | Settings > Workstation | `flr-config` (config.lua and hypridle) |
-| First-login cheat sheet | Settings > Workstation | `flr-onboard` marker file |
+| First-login welcome | Settings > Workstation | `flr-welcome` marker file (`~/.local/state/fluorine/welcomed`) |
 | Pointer speed | Settings > Input | `flr-config` to `hyprctl input:sensitivity` |
 | Touchpad tap, scroll, typing | Settings > Input | `flr-config` to `hyprctl input:touchpad:*` |
 | Key repeat rate and delay | Settings > Input | `flr-config` to `hyprctl input:repeat_*` |

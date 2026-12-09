@@ -1457,9 +1457,9 @@ Subsystem: Post-install first boot | Failure severity: Medium | Test environment
 
 - Preconditions: first login.
 - Test procedure: observe the first login, log out, log in again; check
-  `~/.local/state/fluorine/onboarded`.
-- Expected result: the cheat sheet appears only on the first login and the marker exists.
-- Pass criteria: second login shows no sheet.
+  `~/.local/state/fluorine/welcomed`.
+- Expected result: the welcome window appears only on the first login and the marker exists.
+- Pass criteria: second login shows no welcome window.
 
 ### FIRST-04 Live-only state is gone
 Subsystem: Post-install first boot | Failure severity: Critical | Test environment: E3 QEMU installed | Result status: NOT TESTED
