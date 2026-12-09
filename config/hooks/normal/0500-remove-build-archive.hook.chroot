@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# The live-build archive entry and its globally trusted key are build inputs.
+#
+# config/archives/fluorine.{list.chroot,key.chroot} let the chroot fetch the
+# project packages, but live-build leaves both in the image. fluorine-keyring
+# ships the scoped deb822 source and the key under /usr/share/keyrings, so the
+# leftovers would add a duplicate unsigned source and trust the archive key for
+# every repository on the installed system.
+
+main() {
+    rm -f -- /etc/apt/sources.list.d/fluorine.list
+    rm -f -- /etc/apt/trusted.gpg.d/fluorine.key.binary.asc
+}
+
+main "$@"
