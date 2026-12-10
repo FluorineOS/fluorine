@@ -94,7 +94,7 @@ Default shortcuts are bound in `~/.config/hypr/hyprland.lua`:
 | Shortcut | Action |
 | --- | --- |
 | `SUPER + Return` | Launch Kitty terminal emulator |
-| `SUPER + D` | Launch Fuzzel application launcher |
+| `SUPER + D` | Open the global search and launcher (`flr-search`) |
 | `SUPER + E` | Launch Thunar file manager |
 | `SUPER + S` | Open the application hub (`flr-store`) |
 | `SUPER + comma` | Open the settings panel (`flr-settings`) |
@@ -114,6 +114,8 @@ Default shortcuts are bound in `~/.config/hypr/hyprland.lua`:
 | `SUPER + P` | Toggle pseudo-tiling for the active window |
 | `SUPER + T` | Flip the dwindle split axis |
 | `SUPER + Tab` / `SUPER + Shift + Tab` | Cycle the windows on the current workspace |
+| `ALT + Tab` | Open the window switcher (release ALT or press Enter to switch) |
+| `SUPER + grave` | Workspace overview: focus and move windows between workspaces |
 
 ### Workspaces
 

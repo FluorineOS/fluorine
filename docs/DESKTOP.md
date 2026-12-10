@@ -25,13 +25,15 @@ system summary in `flr-settings`, so neither duplicates a GUI the other replaces
 | Screen recorder | `flr-record` | `wf-recorder`, `slurp` | native (Wayland) | Region by default, full display with `--full`, bound to SUPER+SHIFT+R; Ctrl+C in Kitty stops it |
 | Calculator | Galculator | `galculator` | native (GTK3) | |
 | System monitor | `btop` | `btop` | terminal | The graphical summary lives in `flr-settings` |
-| Settings | `flr-settings` | `fluorine-desktop` | native (GTK4) | Ten sections; every control delegates to the matching `flr-*` command |
+| Settings | `flr-settings` | `fluorine-desktop` | native (GTK4) | Twenty-two sections grouped by area; every control delegates to the matching `flr-*` command, and `--page NAME` opens one directly |
 | Bluetooth | Blueman | `blueman` | native (GTK3) | Waybar's Bluetooth module opens `flr-bt` |
 | Network | `nmtui` via `flr-tui` | `network-manager` | terminal | Waybar's network module opens it; no separate GUI editor is installed |
 | Audio | Pavucontrol | `pavucontrol` | native (GTK3) | Waybar's volume module opens it; `flr-osd` reports changes from the media keys |
 | Clipboard | `clipman`, `cliphist`, and `wl-clipboard` | all | native | clipman persists plain-text selections across source-app exits; cliphist keeps text and image history for SUPER+C |
-| Launcher | Fuzzel | `fuzzel` | native (layer shell) | `icon-theme=Fluorine`, so entries resolve their icons through the shipped theme |
+| Launcher | `flr-search`, Fuzzel | `fuzzel` | native (layer shell) | SUPER+D opens `flr-search`; Fuzzel still renders the menus (profile picker, system menu) with `icon-theme=Fluorine`, so entries resolve their icons through the shipped theme |
 | Notifications | SwayNC | `sway-notification-center` | native (layer shell) | SUPER+N opens the panel |
+| Workspace overview | `flr-overview` | `fluorine-desktop` | native (GTK4 layer shell) | SUPER+grave shows workspaces per monitor, moves windows with arrow keys, and ALT+TAB opens the most-recently-used switcher |
+| File preview | `flr-quicklook` | `fluorine-desktop` | native (GTK4) | Thunar's Quick Look action, `flr-search` with Ctrl+Enter, or `flr-quicklook PATH`; read-only and never executes the file |
 | File dialogs, screen share | XDG portals | `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk` | native | Declared as dependencies, not inherited from a Recommends |
 
 ## Web browser
