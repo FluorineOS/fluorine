@@ -115,7 +115,7 @@ if [ -n "${DESKTOP}" ]; then
 
     # Every autostart entry must appear exactly once, or the session runs two
     # copies of a daemon that assumes it is alone.
-    for daemon in waybar swaync lxpolkit hypridle kanshi; do
+    for daemon in waybar lxpolkit hypridle kanshi; do
         count=$(grep -cE "hl\.exec_cmd\(\"${daemon}([ \"]|$)" "${HYPRLAND}" 2>/dev/null)
         if [ "${count}" -eq 1 ]; then
             ok "${daemon} is started exactly once"
@@ -123,6 +123,16 @@ if [ -n "${DESKTOP}" ]; then
             bad "${daemon} is started ${count} times"
         fi
     done
+
+    # SwayNC also ships as an enabled systemd user unit, so the session may
+    # correctly leave it to systemd. What must never happen is two copies
+    # racing for the notification name, so the session starts it at most once.
+    swaync_count=$(grep -cE 'hl\.exec_cmd\("swaync([ "]|$)' "${HYPRLAND}" 2>/dev/null)
+    if [ "${swaync_count}" -le 1 ]; then
+        ok "the session starts at most one SwayNC (its user unit owns it)"
+    else
+        bad "the session starts SwayNC ${swaync_count} times"
+    fi
 
     # No polling loop may be hidden in the startup block.
     file_lacks "no sleep loop in the compositor autostart" "${HYPRLAND}" \
